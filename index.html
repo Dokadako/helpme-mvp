@@ -1,0 +1,904 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="HelpMe: SDU students helping students. MVP prototype."><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>HelpMe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one mobile-first app column (max 640px) on notebook-grid paper; sticky top bar, fixed bottom tabs.
+   Motif: a highlighter stroke on the exact topic a student is stuck on. */
+:root{
+  --bg:#F2F4F8; --grid:rgba(35,71,214,.055); --surface:#FFFFFF; --surface-2:#EDF0F6; --fg:#111A2C; --muted:#586378; --line:#DCE1EB;
+  --primary:#2347D6; --primary-ink:#FFFFFF; --primary-soft:#E3E9FF; --primary-text:#1D3CB8;
+  --mark:#FFE14D; --mark-bg:#FFE14D; --mark-ink:#2B2300;
+  --good:#13784F; --good-soft:#DCF2E8; --warn:#8A5409; --warn-soft:#FBEDD3; --bad:#B3352C; --bad-soft:#F8E0DD;
+  --av1:#DCE6FF; --av1-ink:#1D3CB8; --av2:#DDF2E7; --av2-ink:#13623F; --av3:#FBE9D2; --av3-ink:#7A4A06; --av4:#F2E0F5; --av4-ink:#6E2C7D; --av5:#DDEFF4; --av5-ink:#0E5B70;
+  --shadow:0 1px 2px rgba(17,26,44,.05),0 6px 18px rgba(17,26,44,.06);
+  --scrim:rgba(10,16,30,.45);
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:14px; --r-sm:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0B111D; --grid:rgba(125,151,255,.05); --surface:#141C2C; --surface-2:#1B2437; --fg:#E5EAF3; --muted:#98A3B7; --line:#273149;
+  --primary:#7D97FF; --primary-ink:#0A1026; --primary-soft:#1D2950; --primary-text:#A9BBFF;
+  --mark:#E8CB39; --mark-bg:rgba(232,203,57,.32); --mark-ink:#1E1800;
+  --good:#4BC48D; --good-soft:#11301F; --warn:#E2A54A; --warn-soft:#38270E; --bad:#F27B71; --bad-soft:#3A1815;
+  --av1:#1D2950; --av1-ink:#A9BBFF; --av2:#11301F; --av2-ink:#7FD9AE; --av3:#38270E; --av3-ink:#F0C27A; --av4:#33193A; --av4-ink:#E0A6EE; --av5:#0F2C35; --av5-ink:#86D3E6;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.3); --scrim:rgba(0,0,0,.6); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0B111D; --grid:rgba(125,151,255,.05); --surface:#141C2C; --surface-2:#1B2437; --fg:#E5EAF3; --muted:#98A3B7; --line:#273149;
+  --primary:#7D97FF; --primary-ink:#0A1026; --primary-soft:#1D2950; --primary-text:#A9BBFF;
+  --mark:#E8CB39; --mark-bg:rgba(232,203,57,.32); --mark-ink:#1E1800;
+  --good:#4BC48D; --good-soft:#11301F; --warn:#E2A54A; --warn-soft:#38270E; --bad:#F27B71; --bad-soft:#3A1815;
+  --av1:#1D2950; --av1-ink:#A9BBFF; --av2:#11301F; --av2-ink:#7FD9AE; --av3:#38270E; --av3-ink:#F0C27A; --av4:#33193A; --av4-ink:#E0A6EE; --av5:#0F2C35; --av5-ink:#86D3E6;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.3); --scrim:rgba(0,0,0,.6); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+a{color:var(--primary-text)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
+h1,h2,h3{margin:0;text-wrap:balance}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,7.2vw,40px);line-height:1.06;letter-spacing:-.02em}
+h2{font-family:var(--f-display);font-weight:600;font-size:21px;line-height:1.2;letter-spacing:-.01em}
+h3{font-size:16px;font-weight:700;line-height:1.3}
+p{margin:0}
+.h-page{font-size:clamp(26px,6vw,32px)}
+.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.hl{background:linear-gradient(180deg,transparent 58%,var(--mark-bg) 58%,var(--mark-bg) 94%,transparent 94%);padding:0 .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.grow{flex:1}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:12px}
+.stack-lg{display:flex;flex-direction:column;gap:20px}
+
+/* chrome */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px;height:56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:-.02em;color:var(--fg);text-decoration:none}
+.pilot{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 8px;white-space:nowrap}
+main{max-width:640px;margin:0 auto;padding-block:20px calc(100px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px;outline:none}
+main.notabs{padding-block:20px calc(40px + env(safe-area-inset-bottom,0px))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabbar-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 10px;color:var(--muted);text-decoration:none;font-size:11.5px;font-weight:600;position:relative}
+.tab .ic{width:22px;height:22px}
+.tab.on{color:var(--primary-text)}
+.tab.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--primary)}
+.dot{position:absolute;top:6px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;line-height:1}
+
+/* icons */
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.ic.fill{fill:currentColor;stroke:none}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid transparent;background:var(--surface-2);color:var(--fg);font-weight:600;font-size:14.5px;text-decoration:none;cursor:pointer;transition:transform .08s ease,background-color .15s ease;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--primary);color:var(--primary-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.soft{background:var(--primary-soft);color:var(--primary-text)}
+.btn.danger{background:var(--bad-soft);color:var(--bad)}
+.btn.lg{min-height:50px;font-size:15.5px;padding:0 20px;border-radius:14px}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.linkbtn{background:none;border:0;padding:0;color:var(--primary-text);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;width:max-content}
+.pagehead{display:flex;flex-direction:column;gap:8px}
+
+/* surfaces */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);min-width:0}
+.card.flat{box-shadow:none}
+.card.accent{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:20px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center;background:var(--surface)}
+.section-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface-2);font-size:13.5px;color:var(--muted)}
+.note .ic{margin-top:2px}
+.note.good{background:var(--good-soft);color:var(--good)}
+.note.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.4;white-space:nowrap}
+.chip .ic{width:14px;height:14px}
+.chip.course{background:var(--primary-soft);color:var(--primary-text)}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.express{background:var(--mark);color:var(--mark-ink)}
+.status{font-size:12px;font-weight:700;letter-spacing:.02em}
+
+/* request cards */
+.req{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit}
+.req:hover{border-color:var(--primary)}
+.req-topic{font-size:17px;font-weight:700;line-height:1.35}
+.req-details{color:var(--muted);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:13px}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.meta .ic{width:15px;height:15px}
+
+/* helpers */
+.helper{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:start}
+.helper-main{min-width:0;display:flex;flex-direction:column;gap:6px}
+.helper-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.helper-actions{grid-column:1 / -1;display:flex;gap:8px;flex-wrap:wrap}
+.helper-actions .btn{flex:1 1 140px}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none;background:var(--av1);color:var(--av1-ink)}
+.avatar.lg{width:72px;height:72px;font-size:24px}
+.avatar.a2{background:var(--av2);color:var(--av2-ink)} .avatar.a3{background:var(--av3);color:var(--av3-ink)} .avatar.a4{background:var(--av4);color:var(--av4-ink)} .avatar.a5{background:var(--av5);color:var(--av5-ink)}
+.grade{display:inline-flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:8px;background:var(--good-soft);color:var(--good);font-size:12.5px;font-weight:600}
+.grade b{font-family:var(--f-mono);background:var(--good);color:var(--surface);border-radius:6px;padding:0 6px;font-size:12px;line-height:20px}
+.stars{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:13.5px}
+.stars .ic{width:15px;height:15px;color:var(--mark)}
+.why{display:flex;flex-wrap:wrap;gap:6px}
+.why span{font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.rank{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--surface-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat b{white-space:nowrap;font-family:var(--f-display);font-size:20px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* forms */
+.form{display:flex;flex-direction:column;gap:18px}
+.field{display:flex;flex-direction:column;gap:6px;border:0;margin:0;padding:0;min-width:0}
+.field > label,.field > legend{font-weight:600;font-size:14px;padding:0}
+.hint{font-size:12.5px;color:var(--muted)}
+.input,select.input,textarea.input{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:15px}
+textarea.input{min-height:92px;resize:vertical;line-height:1.45}
+.input:focus{outline:2px solid var(--primary);outline-offset:0;border-color:var(--primary)}
+.input.bad{border-color:var(--bad)}
+.err{color:var(--bad);font-size:13px;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px}
+.seg input:checked + span{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-text)}
+.seg input:focus-visible + span{outline:2px solid var(--primary);outline-offset:2px}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface);align-items:start}
+.opt input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--primary)}
+.opt:has(input:checked){border-color:var(--primary);background:var(--primary-soft)}
+.opt .t{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.opt .d{grid-column:2;font-size:13px;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.check input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--primary)}
+.courses-edit{display:flex;flex-direction:column;gap:8px}
+.course-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.course-row select{min-height:36px;padding:4px 8px;width:auto}
+.starpick{display:flex;gap:4px}
+.starpick label{cursor:pointer;position:relative}
+.starpick input{position:absolute;opacity:0;inset:0}
+.starpick .ic{width:34px;height:34px;color:var(--line)}
+.starpick label.on .ic{color:var(--mark)}
+.starpick input:focus-visible + .ic{outline:2px solid var(--primary);border-radius:6px}
+.progress{display:flex;gap:6px}
+.progress i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.progress i.on{background:var(--primary)}
+
+/* timeline */
+.timeline{display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
+.timeline li{display:grid;grid-template-columns:22px 1fr;gap:10px;position:relative;padding-bottom:14px}
+.timeline li:last-child{padding-bottom:0}
+.timeline li::before{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}
+.timeline li:last-child::before{display:none}
+.timeline .b{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.timeline li.done .b{background:var(--good);border-color:var(--good);color:var(--surface)}
+.timeline li.done .b .ic{width:13px;height:13px;stroke-width:3}
+.timeline li.now .b{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
+.timeline .l{font-weight:600;font-size:14px}
+.timeline .t{font-size:12.5px;color:var(--muted)}
+
+/* hero / welcome */
+.hero{display:flex;flex-direction:column;gap:16px;padding-top:8px}
+.hero .lead{font-size:16.5px;color:var(--muted);max-width:52ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px;counter-increment:s}
+.steps li::before{content:counter(s);font-family:var(--f-mono);font-size:12px;font-weight:600;color:var(--primary-text);background:var(--primary-soft);width:24px;height:24px;border-radius:7px;display:grid;place-items:center;margin-bottom:4px}
+.steps b{font-size:14.5px}
+.steps span{font-size:13px;color:var(--muted)}
+.ask{display:flex;flex-direction:column;gap:12px;background:var(--primary);color:var(--primary-ink);border-radius:18px;padding:20px;text-decoration:none;box-shadow:var(--shadow)}
+.ask h2{font-size:24px}
+.ask p{opacity:.85;font-size:14px}
+.ask .fake{display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--muted);border-radius:12px;padding:12px 14px;font-size:14.5px}
+
+/* lists */
+.list{display:flex;flex-direction:column;gap:10px}
+.hscroll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,78%);gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.hscroll > *{scroll-snap-align:start}
+.mini{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
+.lb{display:flex;flex-direction:column}
+.lb-row{display:grid;grid-template-columns:28px 36px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lb-row:last-child{border-bottom:0}
+.lb-row .avatar{width:36px;height:36px;font-size:13px}
+.lb-row.me{background:var(--primary-soft);border-radius:10px;padding-inline:8px;margin-inline:-8px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.badge{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.badge .bi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--mark);color:var(--mark-ink);flex:none}
+.badge.locked{opacity:.55}
+.badge.locked .bi{background:var(--surface-2);color:var(--muted)}
+.badge b{font-size:13px;display:block}
+.badge span{font-size:11.5px;color:var(--muted);display:block;line-height:1.3}
+.review{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+.review:last-child{border-bottom:0;padding-bottom:0}
+.alert{display:grid;grid-template-columns:10px 1fr;gap:12px;align-items:start;text-decoration:none;color:inherit;padding:14px 0;border-bottom:1px solid var(--line)}
+.alert:last-child{border-bottom:0}
+.alert i{width:8px;height:8px;border-radius:50%;margin-top:7px;background:transparent}
+.alert.unread i{background:var(--primary)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.contact{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+.contact code{font-family:var(--f-mono);font-size:15px;font-weight:600;user-select:all}
+.quote{border-left:3px solid var(--mark);padding:4px 0 4px 12px;font-size:14.5px}
+
+/* research */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.wrap{white-space:normal;min-width:220px;color:var(--muted)}
+
+/* overlays */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--fg);color:var(--bg);padding:11px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:var(--shadow);max-width:min(92vw,460px);text-align:center}
+.modal{position:fixed;inset:0;z-index:60;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+.sheet{background:var(--surface);border-radius:18px;padding:20px;width:100%;max-width:520px;max-height:88vh;overflow:auto;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
+@media (min-width:700px){.modal{align-items:center}}
+.scale{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.scale button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;font-family:var(--f-mono)}
+.scale button:hover{border-color:var(--primary);background:var(--primary-soft)}
+.foot{font-size:12px;color:var(--muted);text-align:center;padding-top:4px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div id="app"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- reference data ---------- */
+const COURSES=[
+ {id:'algo',name:'Algorithms & Data Structures'},{id:'discrete',name:'Discrete Mathematics'},{id:'calc',name:'Calculus I'},
+ {id:'linalg',name:'Linear Algebra'},{id:'prob',name:'Probability & Statistics'},{id:'oop',name:'Object-Oriented Programming'},
+ {id:'db',name:'Database Systems'},{id:'os',name:'Operating Systems'},{id:'web',name:'Web Development'},
+ {id:'physics',name:'Physics I'},{id:'micro',name:'Microeconomics'},{id:'mkt',name:'Digital Marketing'}
+];
+const CN=Object.fromEntries(COURSES.map(c=>[c.id,c.name]));
+const MAJORS=['Computer Science','Information Systems','Mathematics','Business & Economics','Law','Journalism','Pedagogy','Other'];
+const LANGS={kz:'Kazakh',ru:'Russian',en:'English'};
+const GRADES=['A','A-','B+','B'];
+const GP={'A':4,'A-':3.67,'B+':3.33,'B':3};
+const BADGES=[
+ {id:'first',name:'First help',desc:'Finished your first session'},
+ {id:'fast',name:'Fast responder',desc:'Accepted a request within 1 hour'},
+ {id:'five',name:'5-star explainer',desc:'Got a 5★ review'},
+ {id:'three',name:'Rising helper',desc:'Finished 3 sessions'},
+ {id:'top',name:'Top 3 helper',desc:'Top 3 on the monthly board'}
+];
+const HELPERS=[
+ {id:'h1',name:'Aruzhan K.',year:4,major:'Computer Science',courses:[{c:'algo',g:'A'},{c:'discrete',g:'A'},{c:'oop',g:'A-'}],rating:4.9,reviews:27,sessions:31,reply:25,lang:['kz','ru','en'],tg:'@aruzhan_k',points:340,
+  bio:'I explain everything on paper first. Recursion and graphs are my favourite topics.',
+  revs:[{by:'1st-year CS student',c:'algo',s:5,text:'Explained recursion by drawing the call stack. After 20 minutes it finally clicked.',ago:'3 weeks ago'},{by:'2nd-year IS student',c:'discrete',s:5,text:'Went through two induction examples like the ones from our lecture instead of just giving answers.',ago:'1 month ago'},{by:'2nd-year CS student',c:'oop',s:4,text:'Very clear, but we ran a bit over time.',ago:'1 month ago'}]},
+ {id:'h2',name:'Timur B.',year:3,major:'Computer Science',courses:[{c:'db',g:'A'},{c:'algo',g:'A-'},{c:'web',g:'A'}],rating:4.8,reviews:18,sessions:22,reply:40,lang:['ru','en'],tg:'@timur_b',points:285,
+  bio:'Databases and backend. Bring your own example table and we will normalise it together.',
+  revs:[{by:'3rd-year IS student',c:'db',s:5,text:'Normalization made sense once we did it on my own example table.',ago:'1 week ago'},{by:'2nd-year CS student',c:'algo',s:5,text:'Replied fast and we met in the library within an hour.',ago:'2 weeks ago'}]},
+ {id:'h3',name:'Dana S.',year:3,major:'Mathematics',courses:[{c:'calc',g:'A'},{c:'linalg',g:'A'},{c:'prob',g:'A-'}],rating:5.0,reviews:12,sessions:14,reply:60,lang:['kz','ru','en'],tg:'@dana_math',points:240,
+  bio:'Maths student. I like showing why a formula works, not only how to use it.',
+  revs:[{by:'1st-year CS student',c:'calc',s:5,text:'Showed me why L’Hôpital’s rule works instead of only the formula.',ago:'2 weeks ago'},{by:'2nd-year student',c:'linalg',s:5,text:'Eigenvalues finally make sense. Very patient.',ago:'1 month ago'}]},
+ {id:'h4',name:'Nurlan A.',year:4,major:'Information Systems',courses:[{c:'os',g:'A'},{c:'db',g:'A-'},{c:'oop',g:'B+'}],rating:4.6,reviews:9,sessions:11,reply:120,lang:['kz','ru'],tg:'@nurlan_a',points:120,
+  bio:'Operating systems, SQL and Java. Usually free in the evenings.',
+  revs:[{by:'3rd-year CS student',c:'os',s:5,text:'Great with scheduling algorithms, used a timeline diagram.',ago:'3 weeks ago'},{by:'2nd-year IS student',c:'db',s:4,text:'Helpful, replied the next morning.',ago:'1 month ago'}]},
+ {id:'h5',name:'Madina Zh.',year:2,major:'Computer Science',courses:[{c:'calc',g:'A'},{c:'discrete',g:'A-'},{c:'physics',g:'B+'}],rating:4.7,reviews:6,sessions:7,reply:30,lang:['ru','en'],tg:'@madina_zh',points:190,
+  bio:'Took these courses last year, so I remember exactly where people get stuck.',
+  revs:[{by:'1st-year student',c:'calc',s:5,text:'Explained in Russian and English, whichever worked better for me.',ago:'1 week ago'},{by:'1st-year CS student',c:'physics',s:4,text:'Good with kinematics problems.',ago:'3 weeks ago'}]},
+ {id:'h6',name:'Yerlan T.',year:4,major:'Business & Economics',courses:[{c:'micro',g:'A'},{c:'mkt',g:'A'},{c:'prob',g:'B+'}],rating:4.8,reviews:10,sessions:12,reply:90,lang:['kz','ru','en'],tg:'@yerlan_t',points:175,
+  bio:'Economics and marketing. I use everyday examples so the theory sticks.',
+  revs:[{by:'2nd-year Business student',c:'micro',s:5,text:'Used everyday examples for elasticity, easy to remember.',ago:'2 weeks ago'},{by:'3rd-year CS student',c:'mkt',s:5,text:'Helped me see the difference between targeting and positioning.',ago:'1 month ago'}]},
+ {id:'h7',name:'Alina M.',year:3,major:'Computer Science',courses:[{c:'web',g:'A'},{c:'oop',g:'A'},{c:'algo',g:'B+'}],rating:4.5,reviews:8,sessions:9,reply:180,lang:['ru','en'],tg:'@alina_m',points:95,
+  bio:'Frontend and Java. Happy to review how you think about a layout or a class design.',
+  revs:[{by:'2nd-year CS student',c:'web',s:5,text:'Flexbox vs grid finally makes sense after one session.',ago:'2 weeks ago'},{by:'1st-year student',c:'oop',s:4,text:'Good explanations, a bit slow to reply.',ago:'1 month ago'}]},
+ {id:'h8',name:'Dias O.',year:2,major:'Mathematics',courses:[{c:'linalg',g:'A-'},{c:'calc',g:'A-'},{c:'discrete',g:'B+'}],rating:null,reviews:0,sessions:2,reply:45,lang:['kz','ru'],tg:'@dias_o',points:40,
+  bio:'New helper. Linear algebra is my thing.',revs:[]}
+];
+const DEMO_REQS=[
+ {id:'r101',course:'algo',topic:'Dynamic programming: how to choose the state',details:'I get Fibonacci, but I get lost on knapsack. I want someone to walk me through how to pick dp[i][w] on a small example.',when:{kind:'slot',off:0,from:'19:00',to:'20:00'},format:'online',lang:['ru','en'],priority:'standard',anon:true,who:'2nd-year student',tg:'@dp_learner',agoMin:25},
+ {id:'r103',course:'db',topic:'2NF vs 3NF normalization',details:'I can’t see the difference between a partial and a transitive dependency.',when:{kind:'asap'},format:'online',lang:['en'],priority:'express',anon:true,who:'3rd-year student',tg:'@norm_form',agoMin:12},
+ {id:'r107',course:'web',topic:'Flexbox vs grid for a card layout',details:'My cards don’t wrap properly on mobile. I want to understand the idea, not get code written for me.',when:{kind:'asap'},format:'online',lang:['ru','en'],priority:'standard',anon:false,who:'Sabina A., 2nd year',tg:'@sabina_a',agoMin:8},
+ {id:'r106',course:'discrete',topic:'Strong induction proofs',details:'How is it different from regular induction? I need one worked example.',when:{kind:'slot',off:0,from:'17:00',to:'17:30'},format:'campus',lang:['en'],priority:'standard',anon:false,who:'Askar T., 1st year',tg:'@askar_t',agoMin:40},
+ {id:'r102',course:'calc',topic:'L’Hôpital’s rule: when can I use it?',details:'Confused about 0/0 versus other indeterminate forms. Midterm on Thursday.',when:{kind:'slot',off:1,from:'14:00',to:'14:45'},format:'campus',lang:['kz','ru'],priority:'standard',anon:false,who:'Erkebulan S., 1st year',tg:'@erkebulan_s',agoMin:70},
+ {id:'r104',course:'oop',topic:'Interfaces vs abstract classes in Java',details:'When should I use which? The lecture examples didn’t help.',when:{kind:'slot',off:1,from:'16:00',to:'16:30'},format:'campus',lang:['ru','en'],priority:'standard',anon:false,who:'Kamila R., 2nd year',tg:'@kamila_r',agoMin:180},
+ {id:'r105',course:'prob',topic:'Bayes’ theorem word problems',details:'I mix up P(A|B) and P(B|A) when I read a problem.',when:{kind:'slot',off:2,from:'18:00',to:'19:00'},format:'online',lang:['kz','ru','en'],priority:'standard',anon:true,who:'1st-year student',tg:'@bayes_help',agoMin:300},
+ {id:'r108',course:'linalg',topic:'Eigenvectors: what do they mean geometrically?',details:'I can compute them but have no picture in my head.',when:{kind:'slot',off:1,from:'11:00',to:'12:00'},format:'online',lang:['en'],priority:'standard',anon:true,who:'2nd-year student',tg:'@eigen_q',agoMin:400}
+];
+
+/* ---------- storage ---------- */
+const STORE='helpme-mvp-v1', LOGK='helpme-research-v1';
+const MEM={};
+function load(k){try{const s=localStorage.getItem(k);return s?JSON.parse(s):(MEM[k]||null)}catch(e){return MEM[k]||null}}
+function save(k,v){MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function seed(){return{v:1,me:null,helpers:clone(HELPERS),requests:DEMO_REQS.map(r=>Object.assign(clone(r),{demo:true,status:'open'})),notes:[],tgInterest:false}}
+let S=load(STORE); if(!S||S.v!==1){S=seed();save(STORE,S)}
+let LOG=load(LOGK); if(!LOG||!Array.isArray(LOG.events)){LOG={session:null,sessions:[],events:[],seqDone:{}};save(LOGK,LOG)}
+function commit(){save(STORE,S)}
+function track(type,d){LOG.events.push({t:Date.now(),s:LOG.session||'',type,d:d||{}});if(LOG.events.length>6000)LOG.events.splice(0,LOG.events.length-6000);save(LOGK,LOG)}
+
+/* ---------- utils ---------- */
+const MIN=60000,HOUR=3600000,DAY=86400000,BOOT=Date.now();
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+function isoDate(off){const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function dayDiff(iso){const p=iso.split('-').map(Number);const a=new Date(p[0],p[1]-1,p[2]);const t=new Date();t.setHours(0,0,0,0);return Math.round((a-t)/DAY)}
+function dayLabel(iso){const n=dayDiff(iso);if(n===0)return'Today';if(n===1)return'Tomorrow';if(n===-1)return'Yesterday';const p=iso.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
+function whenLabel(w){if(!w||w.kind==='asap')return'As soon as possible';const date=w.date||isoDate(w.off||0);return dayLabel(date)+', '+w.from+(w.to?'–'+w.to:'')}
+function created(r){return r.demo?BOOT-r.agoMin*MIN:r.createdAt}
+function ago(ts){const s=(Date.now()-ts)/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return Math.floor(s/86400)+' d ago'}
+function clock(ts){const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())}
+function replyLabel(m){return m<60?'~'+m+' min':'~'+(Math.round(m/30)/2)+' h'}
+function addMin(hhmm,m){const p=hhmm.split(':').map(Number);const t=p[0]*60+p[1]+m;return pad(Math.floor(t/60)%24)+':'+pad(t%60)}
+function nextHour(){const d=new Date();let h=d.getHours()+1;if(h>21)h=21;if(h<9)h=9;return pad(h)+':00'}
+function first(n){return String(n||'').split(' ')[0]}
+function initials(n){return String(n||'?').split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase()}
+function avClass(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return'a'+(1+h%5)}
+function H(id){return S.helpers.find(h=>h.id===id)}
+function R(id){return S.requests.find(r=>r.id===id)}
+function uid(p){return p+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36)}
+
+const P={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ hand:'<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5V4a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V11m0-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3.2 15a1.6 1.6 0 0 1 2.4-2.1L7 14"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ back:'<path d="M15 18l-6-6 6-6"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+ send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+ award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+};
+function ic(n,c){return'<svg viewBox="0 0 24 24" class="ic '+(c||'')+'" aria-hidden="true">'+P[n]+'</svg>'}
+function starsHTML(r,n){return r==null?'<span class="chip">New helper</span>':'<span class="stars">'+ic('star','fill')+r.toFixed(1)+(n!=null?'<span class="muted" style="font-weight:500"> ('+n+')</span>':'')+'</span>'}
+function courseChip(c){return'<span class="chip course">'+esc(CN[c]||c)+'</span>'}
+function gradeOf(h,c){const x=h.courses.find(k=>k.c===c);return x?x.g:null}
+function myCourses(){return S.me?S.me.helps.map(x=>x.c):[]}
+
+/* ---------- matching ---------- */
+function matchesFor(r){
+ return S.helpers.filter(h=>h.courses.some(x=>x.c===r.course)).map(h=>{
+  const g=gradeOf(h,r.course);const langOk=r.lang.some(l=>h.lang.includes(l));
+  let score=GP[g]*10+(h.rating==null?4.2:h.rating)*8+Math.min(h.sessions,30)/3+(h.reply<=30?6:h.reply<=60?4:h.reply<=120?2:0)+(langOk?6:-12)+(S.me&&h.major===S.me.major?2:0);
+  if(r.priority==='express'&&h.reply>60)score-=15;
+  return{h,g,langOk,score};
+ }).sort((a,b)=>b.score-a.score);
+}
+
+/* ---------- notifications / toast ---------- */
+function notify(text,link){S.notes.unshift({id:uid('n'),text,at:Date.now(),read:false,link});commit()}
+let toastT;
+function toast(msg){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3600)}
+function openModal(html){const m=document.getElementById('modal');m.innerHTML='<div class="sheet" role="dialog" aria-modal="true">'+html+'</div>';m.hidden=false;const f=m.querySelector('input,button,select,textarea');if(f)f.focus()}
+function closeModal(){const m=document.getElementById('modal');m.hidden=true;m.innerHTML=''}
+
+/* ---------- simulation of the other side (demo) ---------- */
+function acceptByHelper(r,hid){
+ const h=H(hid);if(!h)return;
+ r.status='accepted';r.helper=hid;r.acceptedAt=Date.now();
+ const g=gradeOf(h,r.course);
+ r.msg='Hi! I passed '+CN[r.course]+' with '+g+'. '+(r.format==='online'?'I’ll send a Google Meet link in Telegram before we start.':'Let’s meet in the library, 2nd floor, near the study rooms.');
+ notify(first(h.name)+' accepted your request “'+r.topic+'”','req-'+r.id);
+ toast(first(h.name)+' accepted your request');
+ track('sim_helper_accepted',{req:r.id,helper:hid,after_s:Math.round((Date.now()-r.createdAt)/1000)});
+}
+function deliverReview(r){
+ const s=r.priority==='express'?5:(Math.random()<.75?5:4);
+ const texts=['Clear explanation, thank you!','Explained it with examples close to our lecture. Finally understood.','Patient and on time. Would ask again.'];
+ r.review={s,text:texts[Math.floor(Math.random()*texts.length)],at:Date.now()};r.status='reviewed';
+ const me=S.me;me.sessions=(me.sessions||0)+1;me.ratingSum=(me.ratingSum||0)+s;me.ratingN=(me.ratingN||0)+1;
+ const pts=20+(s===5?10:0);me.points=(me.points||0)+pts;
+ award('first');if(s===5)award('five');if(me.sessions>=3)award('three');checkTop();
+ notify('You got a '+s+'★ review for “'+r.topic+'” · +'+pts+' points','req-'+r.id);
+ toast('New review: '+s+'★ · +'+pts+' points');
+ track('sim_review_received',{req:r.id,stars:s});
+}
+function award(id){const me=S.me;me.badges=me.badges||[];if(!me.badges.includes(id)){me.badges.push(id);const b=BADGES.find(x=>x.id===id);notify('Badge unlocked: '+b.name,'me')}}
+function checkTop(){const rank=leaderboard().findIndex(x=>x.me);if(rank>-1&&rank<3)award('top')}
+function tick(){
+ let ch=false;const t=Date.now();
+ for(const r of S.requests){
+  if(r.mine&&r.status==='waiting'&&r.invite&&t-r.invite.at>6000){acceptByHelper(r,r.invite.h);ch=true}
+  if(r.mine&&r.status==='open'&&r.keptOpenAt&&t-r.keptOpenAt>15000){const m=matchesFor(r)[0];if(m){acceptByHelper(r,m.h.id)}else{r.keptOpenAt=null}ch=true}
+  if(r.helper==='me'&&r.status==='completed'&&r.doneAt&&t-r.doneAt>4000&&!r.review){deliverReview(r);ch=true}
+ }
+ if(ch){commit();soft()}
+}
+
+/* ---------- routing ---------- */
+let cur={name:'',arg:null},lastKey='',SU={step:1,d:{},started:false},NR={},ME_EDIT=false;
+function parse(){const raw=decodeURIComponent(location.hash.slice(1));const i=raw.indexOf('-');return i<0?{name:raw,arg:null}:{name:raw.slice(0,i),arg:raw.slice(i+1)}}
+function go(r){if(location.hash==='#'+r)render();else location.hash=r}
+const NOTABS=['welcome','signup'];
+function render(){
+ let {name,arg}=parse();
+ if(!S.me&&!['welcome','signup','research'].includes(name))name='welcome';
+ if(S.me&&(name==='welcome'||name==='signup'||!name))name='home';
+ if(!V[name])name=S.me?'home':'welcome';
+ cur={name,arg};
+ const v=document.getElementById('view');
+ v.innerHTML=V[name](arg);
+ v.classList.toggle('notabs',NOTABS.includes(name));
+ chrome();
+ const key=name+'|'+(arg||'');
+ if(key!==lastKey){lastKey=key;window.scrollTo(0,0);track('view',{r:name,arg:arg||undefined});if(A[name])A[name](arg)}
+ if(AR[name])AR[name](arg);
+}
+function soft(){
+ chrome();
+ const ae=document.activeElement;
+ const busy=!document.getElementById('modal').hidden||(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))||document.querySelector('#view form, #view [data-nolive]');
+ if(!busy)render();
+}
+function chrome(){
+ const tb=document.getElementById('tabbar');tb.hidden=NOTABS.includes(cur.name)||!S.me;
+ const map={home:'home',new:'home',match:'home',req:null,board:'board',helper:'home',alerts:'alerts',me:'me',research:'me'};
+ let on=map[cur.name];if(cur.name==='req'){const r=R(cur.arg);on=r&&!r.mine?'board':'home'}
+ tb.querySelectorAll('.tab').forEach(a=>a.classList.toggle('on',a.dataset.tab===on));
+ const n=S.notes.filter(x=>!x.read).length;const d=document.getElementById('bellcount');d.hidden=!n;d.textContent=n;
+}
+
+/* ---------- shared fragments ---------- */
+function reqCard(r){
+ const st=statusChip(r);
+ const who=r.mine?'You':(r.anon&&r.helper!=='me'?'Anonymous · '+esc(r.who.replace(/^.*?,\s*/,'')):esc(r.who));
+ return '<a class="card req" href="#req-'+r.id+'">'
+ +'<div class="row" style="justify-content:space-between"><div class="chips">'+courseChip(r.course)+(r.priority==='express'?'<span class="chip express">'+ic('bolt','fill')+'Express</span>':'')+'</div>'+st+'</div>'
+ +'<div class="req-topic"><span class="hl">'+esc(r.topic)+'</span></div>'
+ +(r.details?'<div class="req-details">'+esc(r.details)+'</div>':'')
+ +'<div class="meta"><span>'+ic('clock')+esc(whenLabel(r.when))+'</span><span>'+ic(r.format==='online'?'video':'pin')+(r.format==='online'?'Online':'On campus')+'</span><span>'+ic('globe')+r.lang.map(l=>l.toUpperCase()).join(' · ')+'</span></div>'
+ +'<div class="tiny muted">'+who+' · posted '+ago(created(r))+'</div></a>';
+}
+function statusChip(r){
+ const m={open:['On the board',''],waiting:['Waiting for reply','warn'],accepted:['Accepted','good'],completed:[r.mine?'Rate your session':'Waiting for review','warn'],reviewed:['Done',''],cancelled:['Cancelled','bad']};
+ const x=m[r.status]||['',''];return'<span class="chip status '+x[1]+'">'+x[0]+'</span>';
+}
+function helperCard(m,r,opts){
+ const h=m.h;opts=opts||{};
+ return '<div class="card helper'+(opts.top?' accent':'')+'">'
+ +'<div class="avatar '+avClass(h.id)+'">'+initials(h.name)+'</div>'
+ +'<div class="helper-main"><div class="helper-name"><h3>'+esc(h.name)+'</h3>'+(opts.label?'<span class="chip good">'+esc(opts.label)+'</span>':'')+'</div>'
+ +'<div class="tiny muted">'+h.year+(['st','nd','rd','th'][Math.min(h.year,4)-1])+' year · '+esc(h.major)+'</div>'
+ +'<div class="row" style="gap:8px"><span class="grade"><b>'+m.g+'</b>Passed '+esc(CN[r.course])+'</span>'+starsHTML(h.rating,h.reviews)+'</div>'
+ +'<div class="why"><span>'+h.sessions+' sessions helped</span><span>Replies '+replyLabel(h.reply)+'</span><span>'+h.lang.map(l=>l.toUpperCase()).join(' / ')+'</span>'+(m.langOk?'':'<span style="color:var(--bad)">No shared language</span>')+'</div></div>'
+ +'<div class="helper-actions">'+(opts.actions||'')+'</div></div>';
+}
+function helperMini(h){
+ const top=h.courses[0];
+ return '<a class="card mini" href="#helper-'+h.id+'"><div class="row"><div class="avatar '+avClass(h.id)+'">'+initials(h.name)+'</div><div style="min-width:0"><h3>'+esc(h.name)+'</h3><div class="tiny muted">'+esc(h.major)+'</div></div></div>'
+ +'<div class="row" style="gap:8px"><span class="grade"><b>'+top.g+'</b>'+esc(CN[top.c])+'</span></div>'+starsHTML(h.rating,h.reviews)+'</a>';
+}
+function langChecks(sel,name){return'<div class="seg">'+Object.entries(LANGS).map(([k,v])=>'<label><input type="checkbox" name="'+name+'" value="'+k+'"'+(sel.includes(k)?' checked':'')+'><span>'+v+'</span></label>').join('')+'</div>'}
+function courseOptions(sel){return'<option value="">Choose a course</option>'+COURSES.map(c=>'<option value="'+c.id+'"'+(c.id===sel?' selected':'')+'>'+esc(c.name)+'</option>').join('')}
+function ord(n){return n+(['st','nd','rd','th'][Math.min(n,4)-1])}
+function leaderboard(){
+ const rows=S.helpers.map(h=>({id:h.id,name:h.name,pts:h.points,sessions:h.sessions,me:false}));
+ if(S.me&&(S.me.points||0)>0)rows.push({id:'me',name:S.me.name+' (you)',pts:S.me.points,sessions:S.me.sessions||0,me:true});
+ return rows.sort((a,b)=>b.pts-a.pts);
+}
+
+/* ---------- views ---------- */
+const V={},A={},AR={};
+
+V.welcome=()=>{
+ const h=S.helpers[0];
+ return '<section class="hero">'
+ +'<span class="eyebrow">For SDU students · Free during the pilot</span>'
+ +'<h1>Stuck on <span class="hl">one topic</span>? Get it explained by a student who already passed the course.</h1>'
+ +'<p class="lead">Post your exact question, see who can help — their grade in that course, ratings and reply time — then meet online or on campus.</p>'
+ +'<div class="row"><a class="btn primary lg" href="#signup">Create account</a><button class="btn ghost lg" data-act="demoLogin">Look around with a demo profile</button></div>'
+ +'</section>'
+ +'<section class="stack"><h2>How it works</h2><ol class="steps"><li><b>Describe the topic</b><span>Course, the exact thing that’s unclear, and when you’re free.</span></li><li><b>Pick a helper you trust</b><span>See their grade in this course, reviews and how fast they reply.</span></li><li><b>Meet and rate</b><span>Online or on campus. Your review helps the next student choose.</span></li></ol></section>'
+ +'<section class="stack"><div class="section-h"><h2>Who helps you</h2><span class="tiny muted">Example profile</span></div>'
+ +helperCard({h,g:h.courses[0].g,langOk:true},{course:h.courses[0].c},{})
+ +'</section>'
+ +'<section class="card stack"><div class="row">'+ic('award')+'<h3>Know a course well? Help others.</h3></div><p class="muted">One account works both ways. Helpers earn points, badges and a place on the monthly top-helpers board, and can show their help hours on a CV.</p></section>'
+ +'<div class="note">'+ic('shield')+'<span>HelpMe is for explaining concepts. Helpers never do graded work for someone else, and only verified SDU emails can join.</span></div>'
+ +'<p class="foot">HelpMe MVP · CSS 468 student project · Profiles and replies in this prototype are demo data · <a href="#research">Team</a></p>';
+};
+
+V.signup=()=>{
+ const s=SU.step,d=SU.d;
+ const prog='<div class="progress" aria-label="Step '+s+' of 4">'+[1,2,3,4].map(i=>'<i class="'+(i<=s?'on':'')+'"></i>').join('')+'</div>';
+ let body='';
+ if(s===1)body='<h1 class="h-page">Create your account</h1><p class="muted">HelpMe is only for SDU students, so we check your university email.</p>'
+  +'<form class="card form" data-form="su1" novalidate>'
+  +'<div class="field"><label for="su-name">Full name</label><input class="input" id="su-name" name="name" autocomplete="name" value="'+esc(d.name||'')+'" placeholder="e.g. Aigerim Bekova"></div>'
+  +'<div class="field"><label for="su-email">University email</label><input class="input" id="su-email" name="email" type="email" inputmode="email" autocomplete="email" value="'+esc(d.email||'')+'" placeholder="student-id@stu.sdu.edu.kz"><span class="hint">Must end with sdu.edu.kz</span></div>'
+  +'<div class="err" id="su-err" hidden></div>'
+  +'<button class="btn primary lg block" type="submit">Send verification code</button></form>';
+ if(s===2)body='<h1 class="h-page">Check your email</h1><p class="muted">We sent a 4-digit code to <b>'+esc(d.email)+'</b>.</p>'
+  +'<form class="card form" data-form="su2" novalidate><div class="field"><label for="su-code">Verification code</label><input class="input mono" id="su-code" name="code" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="••••" style="font-size:22px;letter-spacing:.4em;max-width:180px"><span class="hint">Prototype: no email is sent. Use code <b class="mono">4821</b>.</span></div><div class="err" id="su-err" hidden></div>'
+  +'<div class="row"><button class="btn primary lg" type="submit">Verify</button><button class="btn ghost" type="button" data-act="suBack">Change email</button></div></form>';
+ if(s===3)body='<h1 class="h-page">About you</h1><p class="muted">This helps us match you with the right people.</p>'
+  +'<form class="card form" data-form="su3" novalidate>'
+  +'<div class="two"><div class="field"><label for="su-year">Year of study</label><select class="input" id="su-year" name="year">'+[1,2,3,4].map(y=>'<option value="'+y+'"'+((d.year||1)==y?' selected':'')+'>'+ord(y)+' year</option>').join('')+'</select></div>'
+  +'<div class="field"><label for="su-major">Programme</label><select class="input" id="su-major" name="major">'+MAJORS.map(m=>'<option'+(d.major===m?' selected':'')+'>'+m+'</option>').join('')+'</select></div></div>'
+  +'<fieldset class="field"><legend>Languages you can study in</legend>'+langChecks(d.lang||['ru','en'],'lang')+'</fieldset>'
+  +'<div class="field"><label for="su-tg">Telegram username <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="su-tg" name="tg" value="'+esc(d.tg||'')+'" placeholder="@username"><span class="hint">Shown only to the person you are matched with.</span></div>'
+  +'<div class="err" id="su-err" hidden></div><button class="btn primary lg block" type="submit">Continue</button></form>';
+ if(s===4)body='<h1 class="h-page">Can you help with any course?</h1><p class="muted">Pick courses you passed and feel confident explaining. Students see your grade, so choose honestly. You can skip this and add courses later.</p>'
+  +'<form class="card form" data-form="su4" novalidate><div class="courses-edit">'+courseEditor([])+'</div>'
+  +'<div class="row"><button class="btn primary lg" type="submit">Finish</button><button class="btn ghost" type="button" data-act="suSkip">Skip for now</button></div></form>';
+ return '<a class="back" href="#welcome">'+ic('back')+'Back</a>'+prog+'<div class="stack">'+body+'</div>';
+};
+A.signup=()=>{if(!SU.started){SU.started=true;track('signup_start')}};
+function courseEditor(sel){
+ return COURSES.map(c=>{const x=sel.find(k=>k.c===c.id);return'<label class="course-row"><span class="check"><input type="checkbox" name="hc" value="'+c.id+'"'+(x?' checked':'')+'><span>'+esc(c.name)+'</span></span><select class="input" name="g_'+c.id+'" aria-label="Your grade in '+esc(c.name)+'">'+GRADES.map(g=>'<option'+(x&&x.g===g?' selected':'')+'>'+g+'</option>').join('')+'</select></label>'}).join('');
+}
+
+V.home=()=>{
+ const me=S.me;
+ const mine=S.requests.filter(r=>r.mine);
+ const active=mine.filter(r=>!['reviewed','cancelled'].includes(r.status));
+ const past=mine.filter(r=>['reviewed','cancelled'].includes(r.status));
+ const helping=S.requests.filter(r=>r.helper==='me'&&['accepted','completed'].includes(r.status));
+ const tops=S.helpers.filter(h=>h.rating!=null).sort((a,b)=>b.rating-a.rating||b.sessions-a.sessions).slice(0,5);
+ return '<div class="stack"><span class="eyebrow">'+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</span><h1 class="h-page">Hi, '+esc(first(me.name))+'</h1></div>'
+ +'<a class="ask" href="#new"><h2>What are you stuck on?</h2><p>Describe one topic. Students who passed the course will see it.</p><div class="fake">'+ic('plus')+'e.g. Recursion: how the call stack works</div></a>'
+ +(helping.length?'<section class="stack"><div class="section-h"><h2>You’re helping</h2></div><div class="list">'+helping.map(reqCard).join('')+'</div></section>':'')
+ +'<section class="stack"><div class="section-h"><h2>Your requests</h2><span class="tiny muted">'+active.length+' active</span></div>'
+ +(active.length?'<div class="list">'+active.map(reqCard).join('')+'</div>':'<div class="empty">'+ic('info')+'<span>No active requests. When you post one, you’ll follow it here: who accepted, when you meet, and your review.</span></div>')
+ +'</section>'
+ +'<section class="stack"><div class="section-h"><h2>Top-rated helpers</h2><a class="small" href="#board">Help others →</a></div><div class="hscroll">'+tops.map(helperMini).join('')+'</div></section>'
+ +(past.length?'<section class="stack"><h2>Past requests</h2><div class="list">'+past.map(reqCard).join('')+'</div></section>':'');
+};
+
+V.new=()=>{
+ const me=S.me,d=NR;
+ const pre=NR.helper?H(NR.helper):null;
+ return '<div class="pagehead"><a class="back" href="#home">'+ic('back')+'Back</a><h1 class="h-page">Ask for help</h1><p class="muted">One topic per request. The clearer you are, the better the match.</p></div>'
+ +(pre?'<div class="note good">'+ic('user')+'<span>You’ll see '+esc(first(pre.name))+' first in your matches if they passed this course.</span></div>':'')
+ +'<form class="card form" data-form="nr" novalidate>'
+ +'<div class="field"><label for="nr-course">Course</label><select class="input" id="nr-course" name="course">'+courseOptions(d.course||(pre?pre.courses[0].c:''))+'</select></div>'
+ +'<div class="field"><label for="nr-topic">What topic are you stuck on?</label><input class="input" id="nr-topic" name="topic" maxlength="80" placeholder="e.g. Recursion: how the call stack works"></div>'
+ +'<div class="field"><label for="nr-details">What exactly is unclear? <span class="muted" style="font-weight:500">(optional)</span></label><textarea class="input" id="nr-details" name="details" maxlength="400" placeholder="e.g. I understand the base case but get lost when the function calls itself twice."></textarea><span class="hint">Don’t paste graded assignments. Describe the concept instead.</span></div>'
+ +'<fieldset class="field"><legend>When do you need help?</legend><div class="seg"><label><input type="radio" name="when" value="asap" checked><span>'+ic('bolt')+'As soon as possible</span></label><label><input type="radio" name="when" value="slot"><span>'+ic('clock')+'Pick a time</span></label></div>'
+ +'<div class="two" id="nr-slot" hidden><div class="field"><label for="nr-date">Date</label><input class="input" id="nr-date" type="date" name="date" min="'+isoDate(0)+'" value="'+isoDate(0)+'"></div><div class="field"><label for="nr-from">Start</label><input class="input" id="nr-from" type="time" name="from" value="'+nextHour()+'" step="900"></div><div class="field"><label for="nr-dur">Length</label><select class="input" id="nr-dur" name="dur"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hour</option></select></div></div></fieldset>'
+ +'<fieldset class="field"><legend>Where?</legend><div class="seg"><label><input type="radio" name="format" value="online" checked><span>'+ic('video')+'Online</span></label><label><input type="radio" name="format" value="campus"><span>'+ic('pin')+'On campus</span></label></div></fieldset>'
+ +'<fieldset class="field"><legend>Language</legend>'+langChecks(me.lang,'lang')+'</fieldset>'
+ +'<fieldset class="field"><legend>Priority</legend>'
+ +'<label class="opt"><input type="radio" name="priority" value="standard" checked><span class="t">Standard <span class="chip good">Free</span></span><span class="d">Helpers usually reply within a few hours.</span></label>'
+ +'<label class="opt"><input type="radio" name="priority" value="express"><span class="t">Express '+ic('bolt','fill')+'<span class="chip express">990 ₸ · free in pilot</span></span><span class="d">Shown first to fast-replying helpers. Reply within 1 hour.</span></label></fieldset>'
+ +'<label class="check"><input type="checkbox" name="anon"><span><b>Post anonymously on the board.</b> <span class="muted">Your name is shown only to the helper who accepts.</span></span></label>'
+ +'<label class="check"><input type="checkbox" name="honest" id="nr-honest"><span>I’m asking for an explanation, not for someone to do my graded work.</span></label>'
+ +'<div class="err" id="nr-err" hidden></div>'
+ +'<button class="btn primary lg block" type="submit">Find helpers</button></form>';
+};
+A.new=()=>{track('request_form_open')};
+AR.new=()=>{
+ const f=document.querySelector('form[data-form="nr"]');
+ f.addEventListener('change',e=>{if(e.target.name==='when')document.getElementById('nr-slot').hidden=e.target.value!=='slot'});
+};
+
+V.match=id=>{
+ const r=R(id);if(!r||!r.mine)return notFound();
+ let ms=matchesFor(r);
+ if(NR.helper){const i=ms.findIndex(m=>m.h.id===NR.helper);if(i>0){const x=ms.splice(i,1)[0];ms.unshift(x)}}
+ const list=ms.map((m,i)=>helperCard(m,r,{top:i===0,label:i===0?(NR.helper===m.h.id?'You chose':'Best match'):'',actions:'<button class="btn primary" data-act="invite" data-r="'+r.id+'" data-h="'+m.h.id+'" data-rank="'+(i+1)+'">Ask '+esc(first(m.h.name))+'</button><a class="btn ghost" href="#helper-'+m.h.id+'">View profile</a>'})).join('');
+ return '<div class="note good">'+ic('check')+'<span><b>Request posted.</b> Now choose who you’d like to ask.</span></div>'
+ +reqCard(r)
+ +(r.priority==='express'?'<div class="note warn">'+ic('bolt','fill')+'<span>Express is free during the pilot. Later we’ll ask whether you’d pay 990 ₸ for it.</span></div>':'')
+ +'<section class="stack"><div class="section-h"><h2>'+(ms.length?ms.length+' helpers passed this course':'No helpers yet')+'</h2></div>'
+ +(ms.length?'<p class="small muted">Ranked by grade in this course, ratings, reply time and shared language.</p><div class="list">'+list+'</div>':'<div class="empty">'+ic('info')+'<span>Nobody has listed '+esc(CN[r.course])+' yet. Your request stays on the board and we’ll notify you when a helper joins.</span></div>')
+ +'</section>'
+ +'<div class="card flat stack"><h3>Not sure who to ask?</h3><p class="small muted">Leave it on the board. Any helper who passed '+esc(CN[r.course])+' can accept it.</p><button class="btn ghost" data-act="keepOpen" data-r="'+r.id+'">Keep it open on the board</button></div>';
+};
+A.match=id=>{const r=R(id);track('match_view',{req:id,n:r?matchesFor(r).length:0})};
+
+V.req=id=>{
+ const r=R(id);if(!r)return notFound();
+ return r.mine?reqMine(r):reqOther(r);
+};
+function timeline(r){
+ const steps=[['Posted',created(r)],[r.status==='waiting'?'Waiting for '+first(H(r.invite.h).name):'Helper accepted',r.acceptedAt],['Session done',r.doneAt],['Reviewed',(r.myReview&&r.myReview.at)||(r.review&&r.review.at)]];
+ let reached=steps.filter(s=>s[1]).length;
+ return '<ol class="timeline">'+steps.map((s,i)=>{const done=!!s[1];const now=!done&&i===reached;return'<li class="'+(done?'done':now?'now':'')+'"><span class="b">'+(done?ic('check'):'')+'</span><div><div class="l">'+esc(s[0])+'</div>'+(done?'<div class="t">'+clock(s[1])+' · '+ago(s[1])+'</div>':'')+'</div></li>'}).join('')+'</ol>';
+}
+function reqMine(r){
+ const h=r.helper?H(r.helper):null;
+ let action='';
+ if(r.status==='open')action='<div class="card stack"><h3>'+(r.keptOpenAt?'Waiting for a helper on the board':'Choose a helper')+'</h3><p class="small muted">'+(r.keptOpenAt?'Helpers who passed '+esc(CN[r.course])+' can see your request. We’ll notify you when someone accepts.':'You haven’t asked anyone yet.')+'</p><div class="row"><a class="btn primary" href="#match-'+r.id+'">See matching helpers</a><button class="btn danger" data-act="cancelReq" data-r="'+r.id+'">Cancel request</button></div></div>';
+ if(r.status==='waiting'){const ih=H(r.invite.h);action='<div class="card stack"><h3>Waiting for '+esc(first(ih.name))+' to reply</h3><p class="small muted">'+esc(first(ih.name))+' usually replies in '+replyLabel(ih.reply)+'. We’ll notify you.</p><div class="row"><a class="btn ghost" href="#match-'+r.id+'">Ask someone else</a><button class="btn danger" data-act="cancelReq" data-r="'+r.id+'">Cancel request</button></div></div>'}
+ if(r.status==='accepted')action='<div class="card stack"><div class="row"><div class="avatar '+avClass(h.id)+'">'+initials(h.name)+'</div><div class="grow" style="min-width:0"><h3>'+esc(h.name)+' accepted</h3><div class="row" style="gap:8px"><span class="grade"><b>'+gradeOf(h,r.course)+'</b>Passed this course</span>'+starsHTML(h.rating,h.reviews)+'</div></div></div>'
+  +'<p class="quote">'+esc(r.msg)+'</p>'
+  +'<dl class="kv"><dt>When</dt><dd>'+esc(whenLabel(r.when.kind==='asap'?{kind:'slot',off:0,from:addMin(clock(r.acceptedAt),30)}:r.when))+'</dd><dt>Where</dt><dd>'+(r.format==='online'?'Online (Google Meet)':'On campus, library 2nd floor')+'</dd></dl>'
+  +'<div class="contact">'+ic('send')+'<code>'+esc(h.tg)+'</code><span class="grow"></span><button class="btn sm soft" data-act="copy" data-text="'+esc(h.tg)+'">'+ic('copy')+'Copy</button></div>'
+  +'<div class="row"><button class="btn primary" data-act="markDone" data-r="'+r.id+'">'+ic('check')+'We had the session</button><button class="btn ghost" data-act="report" data-r="'+r.id+'">'+ic('flag')+'Report a problem</button></div></div>';
+ if(r.status==='completed')action=reviewForm(r,h);
+ if(r.status==='reviewed'&&r.myReview)action='<div class="card stack"><h3>Your review of '+esc(first(h.name))+'</h3><div class="stars">'+'★'.repeat(r.myReview.s)+'</div>'+(r.myReview.text?'<p class="quote">'+esc(r.myReview.text)+'</p>':'')+'<p class="small muted">'+(r.myReview.useful?'You found it useful.':'You said it wasn’t useful. Thanks for telling us.')+'</p><a class="btn soft" href="#new">Ask about another topic</a></div>';
+ if(r.status==='cancelled')action='<div class="empty">This request was cancelled.</div>';
+ return '<a class="back" href="#home">'+ic('back')+'Back</a>'+reqCard(r)+action+'<section class="card flat stack"><h3>Progress</h3>'+timeline(r)+'</section>';
+}
+function reviewForm(r,h){
+ return '<form class="card form" data-form="review" data-r="'+r.id+'" data-nolive novalidate><div><h2>How was the session with '+esc(first(h.name))+'?</h2><p class="small muted">Your review helps the next student choose a helper.</p></div>'
+ +'<fieldset class="field"><legend>Rating</legend><div class="starpick" id="starpick">'+[1,2,3,4,5].map(i=>'<label data-v="'+i+'"><input type="radio" name="stars" value="'+i+'" aria-label="'+i+' star'+(i>1?'s':'')+'">'+ic('star','fill')+'</label>').join('')+'</div></fieldset>'
+ +'<fieldset class="field"><legend>Did the explanation help you understand the topic?</legend><div class="seg"><label><input type="radio" name="useful" value="yes"><span>Yes</span></label><label><input type="radio" name="useful" value="partly"><span>Partly</span></label><label><input type="radio" name="useful" value="no"><span>No</span></label></div></fieldset>'
+ +'<fieldset class="field"><legend>What was good? <span class="muted" style="font-weight:500">(optional)</span></legend><div class="seg">'+['Clear explanation','Patient','On time','Used examples'].map(t=>'<label><input type="checkbox" name="tags" value="'+t+'"><span>'+t+'</span></label>').join('')+'</div></fieldset>'
+ +'<div class="field"><label for="rv-text">Comment <span class="muted" style="font-weight:500">(optional)</span></label><textarea class="input" id="rv-text" name="text" maxlength="300" placeholder="What helped most?"></textarea></div>'
+ +'<div class="err" id="rv-err" hidden></div><button class="btn primary lg block" type="submit">Submit review</button></form>';
+}
+AR.req=id=>{
+ const sp=document.getElementById('starpick');
+ if(sp){sp.addEventListener('change',e=>{const v=+e.target.value;sp.querySelectorAll('label').forEach(l=>l.classList.toggle('on',+l.dataset.v<=v))})}
+};
+A.req=id=>{const r=R(id);if(r&&r.mine&&r.status==='completed')track('review_open',{req:id});track('request_view',{req:id,mine:!!(r&&r.mine)})};
+function reqOther(r){
+ const me=S.me;const canHelp=myCourses().includes(r.course);
+ let action='';
+ if(r.status==='open')action='<div class="card stack"><h3>Can you explain this?</h3>'
+  +(canHelp?'<p class="small muted">You listed '+esc(CN[r.course])+' with grade '+esc(me.helps.find(x=>x.c===r.course).g)+'. The student will see that.</p>':'<p class="small muted">You haven’t listed '+esc(CN[r.course])+' in your profile. You can still accept if you know the topic well.</p>')
+  +'<button class="btn primary lg" data-act="openAccept" data-r="'+r.id+'">'+ic('hand')+'Accept request</button></div>';
+ if(r.status==='accepted'&&r.helper==='me')action='<div class="card stack"><div class="note good">'+ic('check')+'<span>You accepted this request. Message the student to confirm the details.</span></div>'
+  +'<dl class="kv"><dt>Student</dt><dd>'+esc(r.who)+'</dd><dt>When</dt><dd>'+esc(r.meetAt||whenLabel(r.when))+'</dd><dt>Where</dt><dd>'+(r.format==='online'?'Online':'On campus')+'</dd></dl>'
+  +'<div class="contact">'+ic('send')+'<code>'+esc(r.tg)+'</code><span class="grow"></span><button class="btn sm soft" data-act="copy" data-text="'+esc(r.tg)+'">'+ic('copy')+'Copy</button></div>'
+  +'<div class="row"><button class="btn primary" data-act="helperDone" data-r="'+r.id+'">'+ic('check')+'Mark session as done</button><button class="btn ghost" data-act="report" data-r="'+r.id+'">'+ic('flag')+'Report a problem</button></div></div>';
+ if(r.status==='completed'&&r.helper==='me')action='<div class="card stack"><h3>Session done</h3><p class="small muted">Waiting for the student’s review…</p></div>';
+ if(r.status==='reviewed'&&r.helper==='me'&&r.review)action='<div class="card stack"><h3>Review from the student</h3><div class="stars" style="color:var(--mark)">'+'★'.repeat(r.review.s)+'</div><p class="quote">'+esc(r.review.text)+'</p><p class="small muted">Points were added to your profile.</p><a class="btn soft" href="#board">Help someone else</a></div>';
+ if(r.status!=='open'&&r.helper!=='me')action='<div class="empty">Another helper already accepted this request.</div>';
+ return '<a class="back" href="#board">'+ic('back')+'Back to board</a>'+reqCard(r)+action
+ +'<div class="note">'+ic('shield')+'<span>Explain the concept and work through similar examples. Don’t solve graded tasks for the student.</span></div>';
+}
+
+V.board=()=>{
+ const mc=myCourses();
+ const filt=BF;
+ let open=S.requests.filter(r=>!r.mine&&r.status==='open');
+ if(filt==='mine'&&mc.length)open=open.filter(r=>mc.includes(r.course));
+ else if(filt!=='mine'&&filt!=='all')open=open.filter(r=>r.course===filt);
+ open.sort((a,b)=>(b.priority==='express')-(a.priority==='express')||created(b)-created(a));
+ const fcs=[...new Set(S.requests.filter(r=>!r.mine&&r.status==='open').map(r=>r.course))];
+ return '<div class="pagehead"><h1 class="h-page">Help others</h1><p class="muted">Open requests from SDU students. Accept one you can explain.</p></div>'
+ +(mc.length?'<div class="note">'+ic('award')+'<span>You help with: <b>'+mc.map(c=>esc(CN[c])).join(', ')+'</b>. <a href="#me">Edit</a></span></div>':'<div class="note warn">'+ic('info')+'<span>Add the courses you can help with, and we’ll show matching requests first. <a href="#me" data-act="editHelps">Add courses</a></span></div>')
+ +'<div class="seg" role="group" aria-label="Filter requests">'
+ +(mc.length?'<label><input type="radio" name="bf" value="mine"'+(filt==='mine'?' checked':'')+' data-act="bf"><span>My courses</span></label>':'')
+ +'<label><input type="radio" name="bf" value="all"'+(filt==='all'||(!mc.length&&filt==='mine')?' checked':'')+' data-act="bf"><span>All</span></label>'
+ +fcs.map(c=>'<label><input type="radio" name="bf" value="'+c+'"'+(filt===c?' checked':'')+' data-act="bf"><span>'+esc(CN[c])+'</span></label>').join('')+'</div>'
+ +(open.length?'<div class="list">'+open.map(reqCard).join('')+'</div>':'<div class="empty">'+ic('info')+'<span>No open requests here right now. We’ll notify you when someone needs help with your courses.</span></div>');
+};
+let BF='mine';
+A.board=()=>{track('board_open')};
+
+V.helper=id=>{
+ const h=H(id);if(!h)return notFound();
+ return '<a class="back" href="#home">'+ic('back')+'Back</a>'
+ +'<section class="card stack"><div class="row"><div class="avatar lg '+avClass(h.id)+'">'+initials(h.name)+'</div><div style="min-width:0"><h1 class="h-page" style="font-size:26px">'+esc(h.name)+'</h1><div class="muted small">'+ord(h.year)+' year · '+esc(h.major)+'</div><div class="row" style="gap:6px;margin-top:4px"><span class="chip good">'+ic('check')+'SDU email verified</span></div></div></div>'
+ +'<p>'+esc(h.bio)+'</p>'
+ +'<div class="stats"><div class="stat"><b>'+(h.rating==null?'—':h.rating.toFixed(1))+'</b><span>'+h.reviews+' reviews</span></div><div class="stat"><b>'+h.sessions+'</b><span>sessions</span></div><div class="stat"><b>'+replyLabel(h.reply)+'</b><span>usual reply</span></div></div></section>'
+ +'<section class="card stack"><h3>Courses</h3><div class="list">'+h.courses.map(x=>'<div class="crow"><span>'+esc(CN[x.c])+'</span><span class="grade"><b>'+x.g+'</b>grade</span></div>').join('')+'</div><div class="row small muted">'+ic('globe')+'Explains in '+h.lang.map(l=>LANGS[l]).join(', ')+'</div></section>'
+ +'<section class="card stack"><h3>Reviews</h3>'+(h.revs.length?'<div>'+h.revs.map(v=>'<div class="review"><div class="row" style="justify-content:space-between"><span class="stars">'+ic('star','fill')+v.s+'</span><span class="tiny muted">'+esc(v.ago)+'</span></div><p>'+esc(v.text)+'</p><span class="tiny muted">'+esc(v.by)+' · '+esc(CN[v.c])+'</span></div>').join('')+'</div>':'<p class="muted small">No reviews yet. New helpers get a “New” label for their first sessions.</p>')+'</section>'
+ +'<button class="btn primary lg block" data-act="askHelper" data-h="'+h.id+'">Ask '+esc(first(h.name))+' for help</button>';
+};
+
+V.alerts=()=>{
+ return '<div class="pagehead"><h1 class="h-page">Alerts</h1><p class="muted">Replies, accepted requests, reviews and badges.</p></div>'
+ +(S.notes.length?'<section class="card">'+S.notes.map(n=>'<a class="alert'+(n.read?'':' unread')+'" href="#'+esc(n.link||'home')+'"><i></i><div><div>'+esc(n.text)+'</div><div class="tiny muted">'+ago(n.at)+'</div></div></a>').join('')+'</section>':'<div class="empty">'+ic('bell')+'<span>Nothing yet. You’ll see replies to your requests here.</span></div>')
+ +'<section class="card stack"><div class="row">'+ic('send')+'<h3>Telegram alerts</h3><span class="chip">Planned</span></div><p class="small muted">Get a Telegram message the moment a helper accepts your request.</p>'
+ +(S.tgInterest?'<div class="note good">'+ic('check')+'<span>You’re on the list. We’ll turn this on during the pilot.</span></div>':'<button class="btn soft" data-act="tgInterest">I want Telegram alerts</button>')+'</section>';
+};
+AR.alerts=()=>{let ch=false;S.notes.forEach(n=>{if(!n.read){n.read=true;ch=true}});if(ch){commit();setTimeout(chrome,1200)}};
+
+V.me=()=>{
+ const me=S.me;
+ const lb=leaderboard();const myRank=lb.findIndex(x=>x.me);
+ const rating=me.ratingN?(me.ratingSum/me.ratingN).toFixed(1):'—';
+ return '<section class="card stack"><div class="row"><div class="avatar lg">'+initials(me.name)+'</div><div style="min-width:0"><h1 class="h-page" style="font-size:26px">'+esc(me.name)+'</h1><div class="small muted">'+ord(me.year)+' year · '+esc(me.major)+'</div><div class="row" style="gap:6px;margin-top:4px"><span class="chip good">'+ic('check')+'SDU email verified</span></div></div></div>'
+ +'<dl class="kv"><dt>Email</dt><dd>'+esc(me.email)+'</dd><dt>Languages</dt><dd>'+me.lang.map(l=>LANGS[l]).join(', ')+'</dd><dt>Telegram</dt><dd>'+esc(me.tg||'Not added')+'</dd></dl></section>'
+ +'<section class="stack"><h2>As a helper</h2><div class="stats"><div class="stat"><b>'+(me.points||0)+'</b><span>points</span></div><div class="stat"><b>'+(me.sessions||0)+'</b><span>sessions</span></div><div class="stat"><b>'+rating+'</b><span>rating</span></div></div>'
+ +'<div class="card stack" '+(ME_EDIT?'data-nolive':'')+'><div class="section-h"><h3>Courses I can help with</h3>'+(ME_EDIT?'':'<button class="linkbtn" data-act="editHelps">Edit</button>')+'</div>'
+ +(ME_EDIT?'<form class="form" data-form="helps" novalidate><div class="courses-edit">'+courseEditor(me.helps)+'</div><div class="row"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" data-act="cancelHelps">Cancel</button></div></form>'
+  :(me.helps.length?'<div class="list">'+me.helps.map(x=>'<div class="crow"><span>'+esc(CN[x.c])+'</span><span class="grade"><b>'+x.g+'</b>grade</span></div>').join('')+'</div>':'<p class="small muted">No courses yet. Add the ones you passed and can explain.</p>'))
+ +'</div></section>'
+ +'<section class="stack"><h2>Badges</h2><div class="badges">'+BADGES.map(b=>{const has=(me.badges||[]).includes(b.id);return'<div class="badge'+(has?'':' locked')+'"><span class="bi">'+ic(has?'award':'lock')+'</span><span><b>'+b.name+'</b><span>'+b.desc+'</span></span></div>'}).join('')+'</div></section>'
+ +'<section class="card stack"><div class="section-h"><h3>Top helpers this month</h3><span class="tiny muted">'+(myRank>-1?'You’re #'+(myRank+1):'Help once to join')+'</span></div><div class="lb">'+lb.slice(0,6).concat(myRank>5?[lb[myRank]]:[]).map((x)=>{const i=lb.indexOf(x);return'<div class="lb-row'+(x.me?' me':'')+'"><span class="rank">#'+(i+1)+'</span><span class="avatar '+avClass(x.id)+'">'+initials(x.name)+'</span><span style="min-width:0"><b class="small">'+esc(x.name)+'</b><span class="tiny muted" style="display:block">'+x.sessions+' sessions</span></span><span class="mono small">'+x.pts+' pts</span></div>'}).join('')+'</div><p class="tiny muted">Points: 20 per finished session, +10 for a 5★ review, +5 for accepting within an hour. The top 3 each month get a certificate of help hours.</p></section>'
+ +'<section class="card stack"><h3>Privacy</h3><p class="small muted">We keep only what is needed to match you: name, SDU email, year, programme, languages and your requests. Your Telegram is shown only to people you are matched with.</p><button class="btn danger" data-act="deleteAccount">Delete my account</button></section>'
+ +'<p class="foot">HelpMe MVP v1 · CSS 468 · Demo data, helper replies are simulated · <a href="#research">Research panel</a></p>';
+};
+
+V.research=()=>{
+ const sum=summarize();
+ const sec=v=>v==null?'—':v+' s';
+ const evs=LOG.events.slice(-150).reverse();
+ return '<div class="pagehead"><a class="back" href="#'+(S.me?'me':'welcome')+'">'+ic('back')+'Back to app</a><span class="eyebrow">For the HelpMe team</span><h1 class="h-page">Research panel</h1><p class="muted">Logs what testers do in this browser so you can report task times. Nothing leaves this device.</p></div>'
+ +'<section class="card stack" data-nolive><h3>Tester session</h3>'
+ +(LOG.session?'<div class="note good">'+ic('chart')+'<span>Recording as <b class="mono">'+esc(LOG.session)+'</b>. Hand the device to the tester.</span></div><button class="btn ghost" data-act="endSession">End session</button>'
+  :'<form class="form" data-form="rs" novalidate><div class="field"><label for="rs-code">Tester code</label><input class="input mono" id="rs-code" name="code" maxlength="12" placeholder="e.g. T1" style="max-width:200px"><span class="hint">Use a code, not the tester’s name.</span></div><label class="check"><input type="checkbox" name="reset" checked><span>Reset the app to a fresh start (recommended for each tester)</span></label><button class="btn primary" type="submit">Start session</button></form>')
+ +'</section>'
+ +'<section class="stack"><h2>Task times</h2><p class="small muted">Seconds from opening a screen to finishing the task. “—” means the tester didn’t finish it.</p><div class="tablewrap"><table><thead><tr><th>Tester</th><th>Sign up</th><th>Post request</th><th>Choose helper</th><th>Accept (helper)</th><th>Review</th><th>Form errors</th><th>Express</th><th>Ease 1–7</th></tr></thead><tbody>'
+ +(sum.length?sum.map(x=>'<tr><td class="mono">'+esc(x.s||'(none)')+'</td><td>'+sec(x.signup)+'</td><td>'+sec(x.post)+'</td><td>'+sec(x.choose)+'</td><td>'+sec(x.accept)+'</td><td>'+sec(x.review)+'</td><td>'+x.errors+'</td><td>'+(x.express?'yes':'no')+'</td><td>'+(x.seq==null?'—':x.seq)+'</td></tr>').join(''):'<tr><td colspan="9" class="muted">No sessions yet.</td></tr>')
+ +'</tbody></table></div></section>'
+ +'<section class="stack"><div class="section-h"><h2>Event log</h2><span class="tiny muted">'+LOG.events.length+' events</span></div><div class="row"><button class="btn soft sm" data-act="copyCSV">'+ic('copy')+'Copy CSV</button><button class="btn soft sm" data-act="dlCSV">Download CSV</button><button class="btn danger sm" data-act="clearLog">Clear log</button><button class="btn danger sm" data-act="resetApp">Reset app data</button></div>'
+ +'<textarea class="input mono" id="csvbox" hidden readonly style="min-height:140px;font-size:12px"></textarea>'
+ +'<div class="tablewrap"><table><thead><tr><th>Time</th><th>Tester</th><th>Event</th><th>Details</th></tr></thead><tbody>'
+ +(evs.length?evs.map(e=>'<tr><td class="mono">'+clock(e.t)+'</td><td class="mono">'+esc(e.s)+'</td><td>'+esc(e.type)+'</td><td class="wrap mono">'+esc(JSON.stringify(e.d))+'</td></tr>').join(''):'<tr><td colspan="4" class="muted">No events yet.</td></tr>')
+ +'</tbody></table></div></section>';
+};
+function summarize(){
+ const by={};LOG.events.forEach(e=>{(by[e.s]=by[e.s]||[]).push(e)});
+ return Object.keys(by).filter(s=>s).map(s=>{const ev=by[s];
+  const dur=(a,b)=>{const i=ev.findIndex(x=>x.type===a);if(i<0)return null;const j=ev.findIndex((x,k)=>k>i&&x.type===b);return j<0?null:Math.round((ev[j].t-ev[i].t)/1000)};
+  const seq=ev.find(x=>x.type==='seq_answer');
+  return{s,signup:dur('signup_start','signup_complete'),post:dur('request_form_open','request_posted'),choose:dur('match_view','helper_invited'),accept:dur('board_open','request_accepted'),review:dur('review_open','review_submitted'),errors:ev.filter(x=>x.type==='form_error').length,express:ev.some(x=>x.type==='request_posted'&&x.d.priority==='express'),seq:seq?seq.d.value:null}});
+}
+function toCSV(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';return['time,tester,event,details'].concat(LOG.events.map(e=>[new Date(e.t).toISOString(),e.s,e.type,JSON.stringify(e.d)].map(q).join(','))).join('\n')}
+function notFound(){return'<a class="back" href="#home">'+ic('back')+'Back</a><div class="empty">This page doesn’t exist anymore.</div>'}
+
+/* ---------- forms ---------- */
+const F={};
+function fail(id,msg,form,field){const e=document.getElementById(id);e.textContent=msg;e.hidden=false;track('form_error',{form,field})}
+F.su1=f=>{
+ const name=f.name.value.trim(),email=f.email.value.trim().toLowerCase();
+ f.name.classList.toggle('bad',name.length<3);f.email.classList.toggle('bad',!/^[^\s@]+@([a-z0-9-]+\.)*sdu\.edu\.kz$/.test(email));
+ if(name.length<3)return fail('su-err','Enter your full name.','su1','name');
+ if(!/^[^\s@]+@([a-z0-9-]+\.)*sdu\.edu\.kz$/.test(email))return fail('su-err','Use your SDU email ending in sdu.edu.kz. HelpMe is only for SDU students.','su1','email');
+ SU.d.name=name;SU.d.email=email;SU.step=2;render();
+};
+F.su2=f=>{if(f.code.value.trim()!=='4821'){f.code.classList.add('bad');return fail('su-err','That code doesn’t match. Check the email and try again.','su2','code')}SU.step=3;render()};
+F.su3=f=>{
+ const lang=[...f.querySelectorAll('input[name=lang]:checked')].map(x=>x.value);
+ if(!lang.length)return fail('su-err','Pick at least one language.','su3','lang');
+ let tg=f.tg.value.trim();if(tg&&tg[0]!=='@')tg='@'+tg;
+ Object.assign(SU.d,{year:+f.year.value,major:f.major.value,lang,tg});SU.step=4;render();
+};
+F.su4=f=>finishSignup(readHelps(f));
+function readHelps(f){return[...f.querySelectorAll('input[name=hc]:checked')].map(x=>({c:x.value,g:f.querySelector('select[name="g_'+x.value+'"]').value}))}
+function finishSignup(helps){
+ const d=SU.d;S.me={name:d.name,email:d.email,year:d.year,major:d.major,lang:d.lang,tg:d.tg,helps,points:0,sessions:0,badges:[],joinedAt:Date.now()};
+ commit();track('signup_complete',{helps:helps.length,year:d.year,major:d.major});SU={step:1,d:{},started:false};
+ notify('Welcome to HelpMe! Ask for help or help others with your courses.','home');go('home');toast('Account created');
+}
+F.nr=f=>{
+ const course=f.course.value,topic=f.topic.value.trim(),details=f.details.value.trim();
+ const lang=[...f.querySelectorAll('input[name=lang]:checked')].map(x=>x.value);
+ const when=f.querySelector('input[name=when]:checked').value;
+ f.course.classList.toggle('bad',!course);f.topic.classList.toggle('bad',topic.length<4);
+ if(!course)return fail('nr-err','Choose the course.','nr','course');
+ if(topic.length<4)return fail('nr-err','Write the topic in a few words.','nr','topic');
+ if(!lang.length)return fail('nr-err','Pick at least one language.','nr','lang');
+ if(when==='slot'&&(!f.date.value||!f.from.value))return fail('nr-err','Pick a date and start time.','nr','time');
+ if(!f.honest.checked)return fail('nr-err','Please confirm you’re asking for an explanation, not for graded work to be done.','nr','honest');
+ const r={id:uid('r'),mine:true,course,topic,details,when:when==='asap'?{kind:'asap'}:{kind:'slot',date:f.date.value,from:f.from.value,to:addMin(f.from.value,+f.dur.value)},format:f.querySelector('input[name=format]:checked').value,lang,priority:f.querySelector('input[name=priority]:checked').value,anon:f.anon.checked,status:'open',createdAt:Date.now()};
+ S.requests.unshift(r);commit();
+ track('request_posted',{req:r.id,course,priority:r.priority,anon:r.anon,when:when,format:r.format,details_len:details.length});
+ go('match-'+r.id);
+};
+F.review=f=>{
+ const r=R(f.dataset.r);const s=+((f.querySelector('input[name=stars]:checked')||{}).value||0);const u=(f.querySelector('input[name=useful]:checked')||{}).value;
+ if(!s)return fail('rv-err','Choose a star rating.','review','stars');
+ if(!u)return fail('rv-err','Tell us whether the explanation helped.','review','useful');
+ const tags=[...f.querySelectorAll('input[name=tags]:checked')].map(x=>x.value);
+ r.myReview={s,useful:u!=='no',usefulAns:u,tags,text:f.text.value.trim(),at:Date.now()};r.status='reviewed';
+ const h=H(r.helper);if(h){const n=h.reviews;h.rating=Math.round((((h.rating||s)*n)+s)/(n+1)*10)/10;h.reviews=n+1;h.sessions++;h.revs.unshift({by:'You',c:r.course,s,text:r.myReview.text||tags.join(', ')||'No comment',ago:'just now'})}
+ commit();track('review_submitted',{req:r.id,stars:s,useful:u,tags:tags.length});
+ render();toast('Thanks for the review');
+ if(LOG.session&&!LOG.seqDone[LOG.session])seqModal();
+};
+F.accept=f=>{
+ const r=R(f.dataset.r);
+ if(!f.honest.checked){document.getElementById('ac-err').hidden=false;track('form_error',{form:'accept',field:'honest'});return}
+ const t=f.querySelector('input[name=t]:checked').value;
+ r.status='accepted';r.helper='me';r.acceptedAt=Date.now();r.meetAt=t==='other'&&f.other.value?dayLabel(isoDate(0))+', '+f.other.value:null;
+ const fast=r.acceptedAt-created(r)<HOUR;
+ S.me.points=(S.me.points||0)+(fast?5:0);if(fast)award('fast');
+ commit();closeModal();track('request_accepted',{req:r.id,course:r.course,fast,mycourse:myCourses().includes(r.course)});
+ render();toast('Accepted. The student has been notified.');
+};
+F.helps=f=>{S.me.helps=readHelps(f);ME_EDIT=false;commit();track('helps_updated',{n:S.me.helps.length});render();toast('Courses saved')};
+F.rs=f=>{
+ const code=f.code.value.trim().replace(/\s+/g,'-');if(!code){f.code.classList.add('bad');return}
+ if(f.reset.checked){S=seed();commit();SU={step:1,d:{},started:false};NR={};BF='mine'}
+ LOG.session=code;LOG.sessions.push({id:code,at:Date.now()});save(LOGK,LOG);track('session_start',{reset:f.reset.checked});
+ toast('Recording as '+code);go(S.me?'home':'welcome');
+};
+
+/* ---------- actions ---------- */
+const ACT={};
+ACT.demoLogin=()=>{S.me={name:'Alikhan N.',email:'demo.student@stu.sdu.edu.kz',year:2,major:'Computer Science',lang:['ru','en'],tg:'@alikhan_demo',helps:[{c:'calc',g:'A'},{c:'web',g:'A-'}],points:0,sessions:0,badges:[],joinedAt:Date.now(),demo:true};commit();track('demo_login');go('home');toast('Signed in with a demo profile')};
+ACT.suBack=()=>{SU.step=1;render()};
+ACT.suSkip=()=>finishSignup([]);
+ACT.invite=el=>{
+ const r=R(el.dataset.r);r.status='waiting';r.invite={h:el.dataset.h,at:Date.now()};r.keptOpenAt=null;commit();
+ track('helper_invited',{req:r.id,helper:el.dataset.h,rank:+el.dataset.rank});NR={};
+ toast('Request sent to '+first(H(el.dataset.h).name)+'. We’ll notify you.');go('req-'+r.id);
+};
+ACT.keepOpen=el=>{const r=R(el.dataset.r);r.keptOpenAt=Date.now();commit();track('kept_open',{req:r.id});NR={};toast('Your request is on the board');go('req-'+r.id)};
+ACT.cancelReq=el=>armed(el,'Tap again to cancel',()=>{const r=R(el.dataset.r);r.status='cancelled';commit();track('request_cancelled',{req:r.id});render();toast('Request cancelled')});
+ACT.markDone=el=>{const r=R(el.dataset.r);r.status='completed';r.doneAt=Date.now();commit();track('session_done_requester',{req:r.id});lastKey='';render()};
+ACT.helperDone=el=>{const r=R(el.dataset.r);r.status='completed';r.doneAt=Date.now();commit();track('session_done_helper',{req:r.id});render();toast('Marked as done. Waiting for the review.')};
+ACT.copy=el=>{const t=el.dataset.text;try{navigator.clipboard.writeText(t).then(()=>toast('Copied '+t),()=>toast('Select the username to copy it'))}catch(e){toast('Select the username to copy it')}track('contact_copied')};
+ACT.report=el=>{openModal('<h2>Report a problem</h2><p class="small muted">The HelpMe team reviews every report within 24 hours.</p><div class="list">'+['The helper didn’t show up','Rude or inappropriate behaviour','Asked to do graded work','Something else'].map(x=>'<button class="btn ghost block" data-act="sendReport" data-why="'+esc(x)+'" data-r="'+el.dataset.r+'">'+x+'</button>').join('')+'</div><button class="btn" data-act="close">Cancel</button>')};
+ACT.sendReport=el=>{track('report',{req:el.dataset.r,why:el.dataset.why});closeModal();toast('Report sent to the HelpMe team')};
+ACT.openAccept=el=>{
+ const r=R(el.dataset.r);
+ openModal('<form class="form" data-form="accept" data-r="'+r.id+'" novalidate><div><span class="eyebrow">Accept request</span><h2><span class="hl">'+esc(r.topic)+'</span></h2><p class="small muted">'+esc(CN[r.course])+'</p></div>'
+ +'<fieldset class="field"><legend>Time</legend><label class="opt"><input type="radio" name="t" value="asked" checked><span class="t">'+esc(whenLabel(r.when))+'</span><span class="d">The time the student asked for</span></label><label class="opt"><input type="radio" name="t" value="other"><span class="t">Suggest another time today</span><span class="d"><input class="input" type="time" name="other" step="900" aria-label="Another time" style="max-width:160px;margin-top:6px"></span></label></fieldset>'
+ +'<label class="check"><input type="checkbox" name="honest"><span>I’ll explain the concept and won’t do graded work for the student.</span></label><div class="err" id="ac-err" hidden>Please confirm the rule above.</div>'
+ +'<div class="row"><button class="btn primary lg" type="submit">Accept</button><button class="btn ghost" type="button" data-act="close">Cancel</button></div></form>');
+ const m=document.getElementById('modal');const o=m.querySelector('input[name=other]');
+ o.addEventListener('focus',()=>{m.querySelector('input[name=t][value=other]').checked=true});
+ track('accept_open',{req:r.id});
+};
+ACT.close=()=>closeModal();
+ACT.bf=el=>{BF=el.value;track('board_filter',{f:BF});setTimeout(render,0)};
+ACT.editHelps=()=>{ME_EDIT=true;if(cur.name!=='me')go('me');else render()};
+ACT.cancelHelps=()=>{ME_EDIT=false;render()};
+ACT.askHelper=el=>{NR={helper:el.dataset.h};track('ask_from_profile',{helper:el.dataset.h});go('new')};
+ACT.tgInterest=()=>{S.tgInterest=true;commit();track('telegram_interest');render();toast('Added to the Telegram list')};
+ACT.deleteAccount=el=>armed(el,'Tap again to delete everything',()=>{track('account_deleted');S=seed();commit();SU={step:1,d:{},started:false};go('welcome');toast('Account deleted')});
+ACT.endSession=()=>{track('session_end');LOG.session=null;save(LOGK,LOG);render();toast('Session ended')};
+ACT.copyCSV=()=>{const csv=toCSV();const box=document.getElementById('csvbox');box.value=csv;box.hidden=false;try{navigator.clipboard.writeText(csv).then(()=>toast('CSV copied'),()=>{box.select();toast('Select the text and copy it')})}catch(e){box.select();toast('Select the text and copy it')}};
+ACT.dlCSV=async()=>{
+ const csv=toCSV(),name='helpme-research-'+isoDate(0)+'.csv';
+ try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(d){await d.save({filename:name,data:csv});return}}}catch(e){if(e&&e.code==='declined')return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){ACT.copyCSV()}
+};
+ACT.clearLog=el=>armed(el,'Tap again to clear',()=>{LOG={session:null,sessions:[],events:[],seqDone:{}};save(LOGK,LOG);render();toast('Log cleared')});
+ACT.resetApp=el=>armed(el,'Tap again to reset',()=>{S=seed();commit();SU={step:1,d:{},started:false};NR={};track('app_reset');render();toast('App data reset')});
+ACT.seq=el=>{const v=+el.dataset.v;track('seq_answer',{value:v});if(LOG.session){LOG.seqDone[LOG.session]=true;save(LOGK,LOG)}closeModal();toast('Thank you!')};
+ACT.seqSkip=()=>{track('seq_skipped');if(LOG.session){LOG.seqDone[LOG.session]=true;save(LOGK,LOG)}closeModal()};
+function seqModal(){openModal('<span class="eyebrow">One quick question</span><h2>Overall, how easy or difficult was it to get help with HelpMe?</h2><div class="scale">'+[1,2,3,4,5,6,7].map(i=>'<button data-act="seq" data-v="'+i+'" aria-label="'+i+'">'+i+'</button>').join('')+'</div><div class="row tiny muted" style="justify-content:space-between"><span>Very difficult</span><span>Very easy</span></div><button class="btn ghost" data-act="seqSkip">Skip</button>');track('seq_shown')}
+function armed(el,label,fn){if(el.dataset.armed){fn();return}const old=el.innerHTML;el.dataset.armed='1';el.textContent=label;setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.innerHTML=old}},3500)}
+
+/* ---------- boot ---------- */
+document.getElementById('app').innerHTML=
+ '<header class="topbar"><div class="topbar-in"><a class="brand" href="#home" aria-label="HelpMe home">Help<span class="hl">Me</span></a><span class="pilot">SDU pilot</span><span class="grow"></span></div></header>'
+ +'<main id="view" tabindex="-1"></main>'
+ +'<nav class="tabbar" id="tabbar" aria-label="Main"><div class="tabbar-in">'
+ +'<a class="tab" data-tab="home" href="#home">'+ic('home')+'<span>Get help</span></a>'
+ +'<a class="tab" data-tab="board" href="#board">'+ic('hand')+'<span>Help others</span></a>'
+ +'<a class="tab" data-tab="alerts" href="#alerts">'+ic('bell')+'<span>Alerts</span><span class="dot" id="bellcount" hidden></span></a>'
+ +'<a class="tab" data-tab="me" href="#me">'+ic('user')+'<span>Profile</span></a>'
+ +'</div></nav><div class="toast" id="toast" role="status" aria-live="polite" hidden></div><div class="modal" id="modal" hidden></div>';
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el)return;
+ const fn=ACT[el.dataset.act];if(!fn)return;
+ if(el.tagName!=='INPUT')e.preventDefault();fn(el,e);
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const fn=F[f.dataset.form];if(fn)fn(f)});
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('modal').hidden)closeModal()});
+window.addEventListener('hashchange',render);
+/* screenshot mode for the report (standalone only): index.html?shot=home|new|match|req|board|helper|welcome */
+const SHOT=(function(){try{return new URLSearchParams(location.search).get('shot')}catch(e){return null}})();
+if(SHOT){
+ document.documentElement.setAttribute('data-theme','light');
+ S=seed();S.me={name:'Alikhan N.',email:'demo.student@stu.sdu.edu.kz',year:2,major:'Computer Science',lang:['ru','en'],tg:'@alikhan_demo',helps:[{c:'calc',g:'A'},{c:'web',g:'A-'}],points:0,sessions:0,badges:[],joinedAt:Date.now(),demo:true};
+ const r={id:'rshot',mine:true,course:'algo',topic:'Recursion: how the call stack works',details:'I understand the base case but get lost when the function calls itself twice.',when:{kind:'slot',date:isoDate(0),from:'19:00',to:'20:00'},format:'online',lang:['ru','en'],priority:'standard',anon:false,status:'open',createdAt:Date.now()-4*MIN};
+ if(SHOT==='req'){r.status='accepted';r.helper='h1';r.acceptedAt=Date.now()-2*MIN;r.msg='Hi! I passed Algorithms & Data Structures with A. I’ll send a Google Meet link in Telegram before we start.'}
+ S.requests.unshift(r);if(SHOT==='welcome')S.me=null;
+ history.replaceState(null,'','#'+({home:'home',new:'new',match:'match-rshot',req:'req-rshot',board:'board',helper:'helper-h1',welcome:'welcome'}[SHOT]||'home'));
+}
+render();if(!SHOT){tick();setInterval(tick,1500)}
+})();
+</script>
+
+</body></html>
