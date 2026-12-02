@@ -165,7 +165,7 @@ textarea.input{min-height:92px;resize:vertical;line-height:1.45}
 .seg input:checked + span{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-text)}
 .seg input:focus-visible + span{outline:2px solid var(--primary);outline-offset:2px}
 .opt{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--surface);align-items:start}
-.opt input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--primary)}
+.opt > input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--primary)}
 .opt:has(input:checked){border-color:var(--primary);background:var(--primary-soft)}
 .opt .t{font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .opt .d{grid-column:2;font-size:13px;color:var(--muted)}
@@ -183,6 +183,36 @@ textarea.input{min-height:92px;resize:vertical;line-height:1.45}
 .progress{display:flex;gap:6px}
 .progress i{flex:1;height:4px;border-radius:4px;background:var(--line)}
 .progress i.on{background:var(--primary)}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.picker{display:flex;flex-direction:column;gap:10px}
+.timegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px}
+.timegrid label{position:relative;cursor:pointer}
+.timegrid input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.timegrid span{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-family:var(--f-mono);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.timegrid label:hover span{border-color:var(--primary)}
+.timegrid input:checked + span{border-color:var(--primary);background:var(--primary);color:var(--primary-ink)}
+.timegrid input:focus-visible + span{outline:2px solid var(--primary);outline-offset:2px}
+.searchwrap{position:relative}
+.searchwrap .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.searchwrap .input{padding-left:38px}
+.coursepick{display:flex;flex-direction:column;gap:10px}
+.topicsugg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.topicsugg:empty{display:none}
+.topicsugg button{border:1px dashed var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.topicsugg button:hover{border-color:var(--primary);color:var(--primary-text)}
+button.grade{border:0;cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;text-align:left}
+button.grade:hover{filter:brightness(.96)}
+.grade .q{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;font-size:10.5px;font-weight:700;line-height:1}
+.grade.big{font-size:15px;padding:5px 12px 5px 5px}
+.grade.big b{font-size:15px;line-height:26px;padding:0 9px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:14px}
+.btn.accept{background:var(--mark);color:var(--mark-ink);font-weight:700;box-shadow:0 6px 18px rgba(17,26,44,.18)}
+.btn.accept:hover{filter:brightness(1.04)}
+.btn.xl{min-height:58px;font-size:17px;border-radius:16px;padding:0 24px}
+.actionbar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:15;padding-block:18px 12px;background:linear-gradient(180deg,transparent,var(--bg) 40%)}
+.actionbar-in{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main.withbar{padding-block:20px calc(180px + env(safe-area-inset-bottom,0px))}
+.cardcta{font-size:13px;font-weight:700;color:var(--primary-text);white-space:nowrap}
 
 /* timeline */
 .timeline{display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
@@ -285,6 +315,8 @@ const BADGES=[
  {id:'three',name:'Rising helper',desc:'Finished 3 sessions'},
  {id:'top',name:'Top 3 helper',desc:'Top 3 on the monthly board'}
 ];
+const KW={algo:'algorithms data structures dsa recursion sorting graphs',discrete:'discrete mathematics math logic proofs induction sets',calc:'calculus math limits derivatives integrals',linalg:'linear algebra math matrices vectors eigen',prob:'probability statistics stats bayes',oop:'object oriented programming java classes',db:'database systems sql normalization',os:'operating systems processes threads',web:'web development html css javascript frontend',physics:'physics mechanics kinematics',micro:'microeconomics economics elasticity supply demand',mkt:'digital marketing 4p seo smm'};
+const TOPICS={algo:['Recursion','Dynamic programming','Graphs: BFS and DFS','Big-O notation'],discrete:['Proof by induction','Sets and relations','Combinatorics','Graph theory basics'],calc:['Limits','Derivatives','Integrals','L’Hôpital’s rule'],linalg:['Matrix multiplication','Determinants','Eigenvectors','Linear independence'],prob:['Conditional probability','Bayes’ theorem','Random variables','Normal distribution'],oop:['Classes and objects','Inheritance','Interfaces vs abstract classes','Polymorphism'],db:['SQL joins','Normalization','Indexes','Transactions'],os:['Processes and threads','CPU scheduling','Deadlocks','Memory paging'],web:['Flexbox vs grid','JavaScript promises','DOM events','Responsive layout'],physics:['Kinematics','Newton’s laws','Work and energy','Momentum'],micro:['Elasticity','Supply and demand','Market structures','Consumer choice'],mkt:['The 4Ps','Segmentation and targeting','Positioning','KPIs and funnels']};
 const HELPERS=[
  {id:'h1',name:'Aruzhan K.',year:4,major:'Computer Science',courses:[{c:'algo',g:'A'},{c:'discrete',g:'A'},{c:'oop',g:'A-'}],rating:4.9,reviews:27,sessions:31,reply:25,lang:['kz','ru','en'],tg:'@aruzhan_k',points:340,
   bio:'I explain everything on paper first. Recursion and graphs are my favourite topics.',
@@ -347,6 +379,13 @@ function clock(ts){const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMi
 function replyLabel(m){return m<60?'~'+m+' min':'~'+(Math.round(m/30)/2)+' h'}
 function addMin(hhmm,m){const p=hhmm.split(':').map(Number);const t=p[0]*60+p[1]+m;return pad(Math.floor(t/60)%24)+':'+pad(t%60)}
 function nextHour(){const d=new Date();let h=d.getHours()+1;if(h>21)h=21;if(h<9)h=9;return pad(h)+':00'}
+function slotTimes(off){const out=[];const now=new Date();const nowMin=now.getHours()*60+now.getMinutes();for(let m=9*60;m<=22*60;m+=30){if(off===0&&m<=nowMin+15)continue;out.push(pad(Math.floor(m/60))+':'+pad(m%60))}return out}
+function dayName(off){return off===0?'Today':off===1?'Tomorrow':dayLabel(isoDate(off))}
+function timeGrid(name,off,sel){const ts=slotTimes(off);if(!ts.length)return'<p class="hint">No times left today. Pick another day.</p>';const s=ts.includes(sel)?sel:ts[0];return'<div class="timegrid" role="radiogroup" aria-label="Start time">'+ts.map(t=>'<label><input type="radio" name="'+name+'" value="'+t+'"'+(t===s?' checked':'')+'><span>'+t+'</span></label>').join('')+'</div>'}
+function slotPicker(prefix,days){const first=days.find(o=>slotTimes(o).length);const d0=first==null?days[0]:first;return'<div class="picker"><span class="lbl">Day</span><div class="seg" role="radiogroup" aria-label="Day">'+days.map(o=>'<label><input type="radio" name="'+prefix+'Day" value="'+o+'"'+(o===d0?' checked':'')+'><span>'+esc(dayName(o))+'</span></label>').join('')+'</div><span class="lbl">Start time</span><div id="'+prefix+'-times">'+timeGrid(prefix+'Time',d0,'')+'</div></div>'}
+function wirePicker(root,prefix){root.addEventListener('change',e=>{if(e.target.name===prefix+'Day'){const cur=(root.querySelector('input[name='+prefix+'Time]:checked')||{}).value;document.getElementById(prefix+'-times').innerHTML=timeGrid(prefix+'Time',+e.target.value,cur)}})}
+function coursePicker(sel){return'<div class="coursepick"><div class="searchwrap">'+ic('search')+'<input class="input" id="nr-csearch" type="search" placeholder="Search: calculus, SQL, Java…" autocomplete="off" aria-label="Search courses"></div><div class="seg" id="nr-courses" role="radiogroup" aria-label="Course">'+COURSES.map(c=>'<label data-k="'+esc((c.name+' '+(KW[c.id]||'')).toLowerCase())+'"><input type="radio" name="course" value="'+c.id+'"'+(c.id===sel?' checked':'')+'><span>'+esc(c.name)+'</span></label>').join('')+'</div><p class="hint" id="nr-nocourse" hidden>No course matches. Try a shorter word.</p></div>'}
+function gradeBtn(g,c,text){return'<button type="button" class="grade" data-act="gradeInfo" data-g="'+esc(g)+'" data-c="'+esc(c)+'" aria-label="Grade '+esc(g)+' in '+esc(CN[c]||c)+'. What does this mean?"><b>'+esc(g)+'</b>'+esc(text)+'<span class="q" aria-hidden="true">?</span></button>'}
 function first(n){return String(n||'').split(' ')[0]}
 function initials(n){return String(n||'?').split(/\s+/).map(x=>x[0]||'').join('').slice(0,2).toUpperCase()}
 function avClass(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return'a'+(1+h%5)}
@@ -376,7 +415,8 @@ const P={
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
  flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
- eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4.5-4.5"/>'
 };
 function ic(n,c){return'<svg viewBox="0 0 24 24" class="ic '+(c||'')+'" aria-hidden="true">'+P[n]+'</svg>'}
 function starsHTML(r,n){return r==null?'<span class="chip">New helper</span>':'<span class="stars">'+ic('star','fill')+r.toFixed(1)+(n!=null?'<span class="muted" style="font-weight:500"> ('+n+')</span>':'')+'</span>'}
@@ -447,10 +487,10 @@ function render(){
  cur={name,arg};
  const v=document.getElementById('view');
  v.innerHTML=V[name](arg);
- v.classList.toggle('notabs',NOTABS.includes(name));
+ v.classList.toggle('notabs',NOTABS.includes(name));v.classList.toggle('withbar',!!v.querySelector('.actionbar'));
  chrome();
  const key=name+'|'+(arg||'');
- if(key!==lastKey){lastKey=key;window.scrollTo(0,0);track('view',{r:name,arg:arg||undefined});if(A[name])A[name](arg)}
+ if(key!==lastKey){lastKey=key;if(!document.getElementById('modal').hidden)closeModal();window.scrollTo(0,0);track('view',{r:name,arg:arg||undefined});if(A[name])A[name](arg)}
  if(AR[name])AR[name](arg);
 }
 function soft(){
@@ -468,7 +508,7 @@ function chrome(){
 }
 
 /* ---------- shared fragments ---------- */
-function reqCard(r){
+function reqCard(r,mode){
  const st=statusChip(r);
  const who=r.mine?'You':(r.anon&&r.helper!=='me'?'Anonymous · '+esc(r.who.replace(/^.*?,\s*/,'')):esc(r.who));
  return '<a class="card req" href="#req-'+r.id+'">'
@@ -476,7 +516,7 @@ function reqCard(r){
  +'<div class="req-topic"><span class="hl">'+esc(r.topic)+'</span></div>'
  +(r.details?'<div class="req-details">'+esc(r.details)+'</div>':'')
  +'<div class="meta"><span>'+ic('clock')+esc(whenLabel(r.when))+'</span><span>'+ic(r.format==='online'?'video':'pin')+(r.format==='online'?'Online':'On campus')+'</span><span>'+ic('globe')+r.lang.map(l=>l.toUpperCase()).join(' · ')+'</span></div>'
- +'<div class="tiny muted">'+who+' · posted '+ago(created(r))+'</div></a>';
+ +'<div class="row" style="justify-content:space-between"><span class="tiny muted">'+who+' · posted '+ago(created(r))+'</span>'+(!r.mine&&r.status==='open'&&mode!=='detail'?'<span class="cardcta">View and accept →</span>':'')+'</div></a>';
 }
 function statusChip(r){
  const m={open:['On the board',''],waiting:['Waiting for reply','warn'],accepted:['Accepted','good'],completed:[r.mine?'Rate your session':'Waiting for review','warn'],reviewed:['Done',''],cancelled:['Cancelled','bad']};
@@ -488,7 +528,7 @@ function helperCard(m,r,opts){
  +'<div class="avatar '+avClass(h.id)+'">'+initials(h.name)+'</div>'
  +'<div class="helper-main"><div class="helper-name"><h3>'+esc(h.name)+'</h3>'+(opts.label?'<span class="chip good">'+esc(opts.label)+'</span>':'')+'</div>'
  +'<div class="tiny muted">'+h.year+(['st','nd','rd','th'][Math.min(h.year,4)-1])+' year · '+esc(h.major)+'</div>'
- +'<div class="row" style="gap:8px"><span class="grade"><b>'+m.g+'</b>Passed '+esc(CN[r.course])+'</span>'+starsHTML(h.rating,h.reviews)+'</div>'
+ +'<div class="row" style="gap:8px">'+gradeBtn(m.g,r.course,'Passed '+CN[r.course])+starsHTML(h.rating,h.reviews)+'</div>'
  +'<div class="why"><span>'+h.sessions+' sessions helped</span><span>Replies '+replyLabel(h.reply)+'</span><span>'+h.lang.map(l=>l.toUpperCase()).join(' / ')+'</span>'+(m.langOk?'':'<span style="color:var(--bad)">No shared language</span>')+'</div></div>'
  +'<div class="helper-actions">'+(opts.actions||'')+'</div></div>';
 }
@@ -579,11 +619,11 @@ V.new=()=>{
  return '<div class="pagehead"><a class="back" href="#home">'+ic('back')+'Back</a><h1 class="h-page">Ask for help</h1><p class="muted">One topic per request. The clearer you are, the better the match.</p></div>'
  +(pre?'<div class="note good">'+ic('user')+'<span>You’ll see '+esc(first(pre.name))+' first in your matches if they passed this course.</span></div>':'')
  +'<form class="card form" data-form="nr" novalidate>'
- +'<div class="field"><label for="nr-course">Course</label><select class="input" id="nr-course" name="course">'+courseOptions(d.course||(pre?pre.courses[0].c:''))+'</select></div>'
- +'<div class="field"><label for="nr-topic">What topic are you stuck on?</label><input class="input" id="nr-topic" name="topic" maxlength="80" placeholder="e.g. Recursion: how the call stack works"></div>'
+ +'<fieldset class="field"><legend>Course</legend>'+coursePicker(d.course||(pre?pre.courses[0].c:''))+'</fieldset>'
+ +'<div class="field"><label for="nr-topic">What topic are you stuck on?</label><input class="input" id="nr-topic" name="topic" maxlength="80" placeholder="e.g. Recursion: how the call stack works"><div class="topicsugg" id="nr-topics"></div></div>'
  +'<div class="field"><label for="nr-details">What exactly is unclear? <span class="muted" style="font-weight:500">(optional)</span></label><textarea class="input" id="nr-details" name="details" maxlength="400" placeholder="e.g. I understand the base case but get lost when the function calls itself twice."></textarea><span class="hint">Don’t paste graded assignments. Describe the concept instead.</span></div>'
  +'<fieldset class="field"><legend>When do you need help?</legend><div class="seg"><label><input type="radio" name="when" value="asap" checked><span>'+ic('bolt')+'As soon as possible</span></label><label><input type="radio" name="when" value="slot"><span>'+ic('clock')+'Pick a time</span></label></div>'
- +'<div class="two" id="nr-slot" hidden><div class="field"><label for="nr-date">Date</label><input class="input" id="nr-date" type="date" name="date" min="'+isoDate(0)+'" value="'+isoDate(0)+'"></div><div class="field"><label for="nr-from">Start</label><input class="input" id="nr-from" type="time" name="from" value="'+nextHour()+'" step="900"></div><div class="field"><label for="nr-dur">Length</label><select class="input" id="nr-dur" name="dur"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hour</option></select></div></div></fieldset>'
+ +'<div class="stack" id="nr-slot" hidden>'+slotPicker('nr',[0,1,2,3,4,5,6])+'<span class="lbl">Length</span><div class="seg" role="radiogroup" aria-label="Length">'+[[30,'30 min'],[45,'45 min'],[60,'1 hour']].map(x=>'<label><input type="radio" name="dur" value="'+x[0]+'"'+(x[0]===60?' checked':'')+'><span>'+x[1]+'</span></label>').join('')+'</div></div></fieldset>'
  +'<fieldset class="field"><legend>Where?</legend><div class="seg"><label><input type="radio" name="format" value="online" checked><span>'+ic('video')+'Online</span></label><label><input type="radio" name="format" value="campus"><span>'+ic('pin')+'On campus</span></label></div></fieldset>'
  +'<fieldset class="field"><legend>Language</legend>'+langChecks(me.lang,'lang')+'</fieldset>'
  +'<fieldset class="field"><legend>Priority</legend>'
@@ -597,7 +637,15 @@ V.new=()=>{
 A.new=()=>{track('request_form_open')};
 AR.new=()=>{
  const f=document.querySelector('form[data-form="nr"]');
- f.addEventListener('change',e=>{if(e.target.name==='when')document.getElementById('nr-slot').hidden=e.target.value!=='slot'});
+ const topics=()=>{const c=(f.querySelector('input[name=course]:checked')||{}).value;document.getElementById('nr-topics').innerHTML=c&&TOPICS[c]?'<span class="hint">Common topics:</span>'+TOPICS[c].map(t=>'<button type="button" data-act="pickTopic" data-t="'+esc(t)+'">'+esc(t)+'</button>').join(''):''};
+ topics();
+ f.addEventListener('change',e=>{if(e.target.name==='when')document.getElementById('nr-slot').hidden=e.target.value!=='slot';if(e.target.name==='course')topics()});
+ wirePicker(f,'nr');
+ const s=document.getElementById('nr-csearch');
+ const filter=()=>{const q=s.value.trim().toLowerCase();let n=0,last=null;document.querySelectorAll('#nr-courses label').forEach(l=>{const ok=!q||q.split(/\s+/).every(w=>l.dataset.k.includes(w));l.hidden=!ok;if(ok){n++;last=l}});document.getElementById('nr-nocourse').hidden=n>0;return n===1?last:null};
+ s.addEventListener('input',filter);
+ s.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const one=filter();if(one){const i=one.querySelector('input');i.checked=true;i.dispatchEvent(new Event('change',{bubbles:true}))}}});
+ s.addEventListener('change',()=>{if(s.value)track('course_search',{q:s.value.slice(0,30)})});
 };
 
 V.match=id=>{
@@ -609,7 +657,7 @@ V.match=id=>{
  +reqCard(r)
  +(r.priority==='express'?'<div class="note warn">'+ic('bolt','fill')+'<span>Express is free during the pilot. Later we’ll ask whether you’d pay 990 ₸ for it.</span></div>':'')
  +'<section class="stack"><div class="section-h"><h2>'+(ms.length?ms.length+' helpers passed this course':'No helpers yet')+'</h2></div>'
- +(ms.length?'<p class="small muted">Ranked by grade in this course, ratings, reply time and shared language.</p><div class="list">'+list+'</div>':'<div class="empty">'+ic('info')+'<span>Nobody has listed '+esc(CN[r.course])+' yet. Your request stays on the board and we’ll notify you when a helper joins.</span></div>')
+ +(ms.length?'<div class="note">'+ic('info')+'<span>The green badge is the helper’s final grade in this course. Tap it to see what it means. Helpers are ranked by grade, ratings, reply time and shared language.</span></div><div class="list">'+list+'</div>':'<div class="empty">'+ic('info')+'<span>Nobody has listed '+esc(CN[r.course])+' yet. Your request stays on the board and we’ll notify you when a helper joins.</span></div>')
  +'</section>'
  +'<div class="card flat stack"><h3>Not sure who to ask?</h3><p class="small muted">Leave it on the board. Any helper who passed '+esc(CN[r.course])+' can accept it.</p><button class="btn ghost" data-act="keepOpen" data-r="'+r.id+'">Keep it open on the board</button></div>';
 };
@@ -629,7 +677,7 @@ function reqMine(r){
  let action='';
  if(r.status==='open')action='<div class="card stack"><h3>'+(r.keptOpenAt?'Waiting for a helper on the board':'Choose a helper')+'</h3><p class="small muted">'+(r.keptOpenAt?'Helpers who passed '+esc(CN[r.course])+' can see your request. We’ll notify you when someone accepts.':'You haven’t asked anyone yet.')+'</p><div class="row"><a class="btn primary" href="#match-'+r.id+'">See matching helpers</a><button class="btn danger" data-act="cancelReq" data-r="'+r.id+'">Cancel request</button></div></div>';
  if(r.status==='waiting'){const ih=H(r.invite.h);action='<div class="card stack"><h3>Waiting for '+esc(first(ih.name))+' to reply</h3><p class="small muted">'+esc(first(ih.name))+' usually replies in '+replyLabel(ih.reply)+'. We’ll notify you.</p><div class="row"><a class="btn ghost" href="#match-'+r.id+'">Ask someone else</a><button class="btn danger" data-act="cancelReq" data-r="'+r.id+'">Cancel request</button></div></div>'}
- if(r.status==='accepted')action='<div class="card stack"><div class="row"><div class="avatar '+avClass(h.id)+'">'+initials(h.name)+'</div><div class="grow" style="min-width:0"><h3>'+esc(h.name)+' accepted</h3><div class="row" style="gap:8px"><span class="grade"><b>'+gradeOf(h,r.course)+'</b>Passed this course</span>'+starsHTML(h.rating,h.reviews)+'</div></div></div>'
+ if(r.status==='accepted')action='<div class="card stack"><div class="row"><div class="avatar '+avClass(h.id)+'">'+initials(h.name)+'</div><div class="grow" style="min-width:0"><h3>'+esc(h.name)+' accepted</h3><div class="row" style="gap:8px">'+gradeBtn(gradeOf(h,r.course),r.course,'Passed this course')+starsHTML(h.rating,h.reviews)+'</div></div></div>'
   +'<p class="quote">'+esc(r.msg)+'</p>'
   +'<dl class="kv"><dt>When</dt><dd>'+esc(whenLabel(r.when.kind==='asap'?{kind:'slot',off:0,from:addMin(clock(r.acceptedAt),30)}:r.when))+'</dd><dt>Where</dt><dd>'+(r.format==='online'?'Online (Google Meet)':'On campus, library 2nd floor')+'</dd></dl>'
   +'<div class="contact">'+ic('send')+'<code>'+esc(h.tg)+'</code><span class="grow"></span><button class="btn sm soft" data-act="copy" data-text="'+esc(h.tg)+'">'+ic('copy')+'Copy</button></div>'
@@ -655,9 +703,10 @@ A.req=id=>{const r=R(id);if(r&&r.mine&&r.status==='completed')track('review_open
 function reqOther(r){
  const me=S.me;const canHelp=myCourses().includes(r.course);
  let action='';
+ let bar='';
  if(r.status==='open')action='<div class="card stack"><h3>Can you explain this?</h3>'
   +(canHelp?'<p class="small muted">You listed '+esc(CN[r.course])+' with grade '+esc(me.helps.find(x=>x.c===r.course).g)+'. The student will see that.</p>':'<p class="small muted">You haven’t listed '+esc(CN[r.course])+' in your profile. You can still accept if you know the topic well.</p>')
-  +'<button class="btn primary lg" data-act="openAccept" data-r="'+r.id+'">'+ic('hand')+'Accept request</button></div>';
+  +'</div>',bar='<div class="actionbar"><div class="actionbar-in"><button class="btn accept xl block" data-act="openAccept" data-r="'+r.id+'">'+ic('hand')+'Accept this request</button></div></div>';
  if(r.status==='accepted'&&r.helper==='me')action='<div class="card stack"><div class="note good">'+ic('check')+'<span>You accepted this request. Message the student to confirm the details.</span></div>'
   +'<dl class="kv"><dt>Student</dt><dd>'+esc(r.who)+'</dd><dt>When</dt><dd>'+esc(r.meetAt||whenLabel(r.when))+'</dd><dt>Where</dt><dd>'+(r.format==='online'?'Online':'On campus')+'</dd></dl>'
   +'<div class="contact">'+ic('send')+'<code>'+esc(r.tg)+'</code><span class="grow"></span><button class="btn sm soft" data-act="copy" data-text="'+esc(r.tg)+'">'+ic('copy')+'Copy</button></div>'
@@ -665,8 +714,8 @@ function reqOther(r){
  if(r.status==='completed'&&r.helper==='me')action='<div class="card stack"><h3>Session done</h3><p class="small muted">Waiting for the student’s review…</p></div>';
  if(r.status==='reviewed'&&r.helper==='me'&&r.review)action='<div class="card stack"><h3>Review from the student</h3><div class="stars" style="color:var(--mark)">'+'★'.repeat(r.review.s)+'</div><p class="quote">'+esc(r.review.text)+'</p><p class="small muted">Points were added to your profile.</p><a class="btn soft" href="#board">Help someone else</a></div>';
  if(r.status!=='open'&&r.helper!=='me')action='<div class="empty">Another helper already accepted this request.</div>';
- return '<a class="back" href="#board">'+ic('back')+'Back to board</a>'+reqCard(r)+action
- +'<div class="note">'+ic('shield')+'<span>Explain the concept and work through similar examples. Don’t solve graded tasks for the student.</span></div>';
+ return '<a class="back" href="#board">'+ic('back')+'Back to board</a>'+reqCard(r,'detail')+action
+ +'<div class="note">'+ic('shield')+'<span>Explain the concept and work through similar examples. Don’t solve graded tasks for the student.</span></div>'+bar;
 }
 
 V.board=()=>{
@@ -694,7 +743,7 @@ V.helper=id=>{
  +'<section class="card stack"><div class="row"><div class="avatar lg '+avClass(h.id)+'">'+initials(h.name)+'</div><div style="min-width:0"><h1 class="h-page" style="font-size:26px">'+esc(h.name)+'</h1><div class="muted small">'+ord(h.year)+' year · '+esc(h.major)+'</div><div class="row" style="gap:6px;margin-top:4px"><span class="chip good">'+ic('check')+'SDU email verified</span></div></div></div>'
  +'<p>'+esc(h.bio)+'</p>'
  +'<div class="stats"><div class="stat"><b>'+(h.rating==null?'—':h.rating.toFixed(1))+'</b><span>'+h.reviews+' reviews</span></div><div class="stat"><b>'+h.sessions+'</b><span>sessions</span></div><div class="stat"><b>'+replyLabel(h.reply)+'</b><span>usual reply</span></div></div></section>'
- +'<section class="card stack"><h3>Courses</h3><div class="list">'+h.courses.map(x=>'<div class="crow"><span>'+esc(CN[x.c])+'</span><span class="grade"><b>'+x.g+'</b>grade</span></div>').join('')+'</div><div class="row small muted">'+ic('globe')+'Explains in '+h.lang.map(l=>LANGS[l]).join(', ')+'</div></section>'
+ +'<section class="card stack"><h3>Courses</h3><div class="list">'+h.courses.map(x=>'<div class="crow"><span>'+esc(CN[x.c])+'</span>'+gradeBtn(x.g,x.c,'final grade')+'</div>').join('')+'</div><div class="row small muted">'+ic('globe')+'Explains in '+h.lang.map(l=>LANGS[l]).join(', ')+'</div></section>'
  +'<section class="card stack"><h3>Reviews</h3>'+(h.revs.length?'<div>'+h.revs.map(v=>'<div class="review"><div class="row" style="justify-content:space-between"><span class="stars">'+ic('star','fill')+v.s+'</span><span class="tiny muted">'+esc(v.ago)+'</span></div><p>'+esc(v.text)+'</p><span class="tiny muted">'+esc(v.by)+' · '+esc(CN[v.c])+'</span></div>').join('')+'</div>':'<p class="muted small">No reviews yet. New helpers get a “New” label for their first sessions.</p>')+'</section>'
  +'<button class="btn primary lg block" data-act="askHelper" data-h="'+h.id+'">Ask '+esc(first(h.name))+' for help</button>';
 };
@@ -777,16 +826,17 @@ function finishSignup(helps){
  notify('Welcome to HelpMe! Ask for help or help others with your courses.','home');go('home');toast('Account created');
 }
 F.nr=f=>{
- const course=f.course.value,topic=f.topic.value.trim(),details=f.details.value.trim();
+ const course=(f.querySelector('input[name=course]:checked')||{}).value||'',topic=f.topic.value.trim(),details=f.details.value.trim();
  const lang=[...f.querySelectorAll('input[name=lang]:checked')].map(x=>x.value);
  const when=f.querySelector('input[name=when]:checked').value;
- f.course.classList.toggle('bad',!course);f.topic.classList.toggle('bad',topic.length<4);
- if(!course)return fail('nr-err','Choose the course.','nr','course');
- if(topic.length<4)return fail('nr-err','Write the topic in a few words.','nr','topic');
+ f.topic.classList.toggle('bad',topic.length<4);
+ if(!course)return fail('nr-err','Choose the course. You can search for it by name.','nr','course');
+ if(topic.length<4)return fail('nr-err','Write the topic in a few words, or tap a common topic.','nr','topic');
  if(!lang.length)return fail('nr-err','Pick at least one language.','nr','lang');
- if(when==='slot'&&(!f.date.value||!f.from.value))return fail('nr-err','Pick a date and start time.','nr','time');
+ let slot=null;
+ if(when==='slot'){const d=f.querySelector('input[name=nrDay]:checked'),t=f.querySelector('input[name=nrTime]:checked');if(!d||!t)return fail('nr-err','Pick a day and a start time.','nr','time');const dur=+((f.querySelector('input[name=dur]:checked')||{}).value||60);slot={kind:'slot',date:isoDate(+d.value),from:t.value,to:addMin(t.value,dur)}}
  if(!f.honest.checked)return fail('nr-err','Please confirm you’re asking for an explanation, not for graded work to be done.','nr','honest');
- const r={id:uid('r'),mine:true,course,topic,details,when:when==='asap'?{kind:'asap'}:{kind:'slot',date:f.date.value,from:f.from.value,to:addMin(f.from.value,+f.dur.value)},format:f.querySelector('input[name=format]:checked').value,lang,priority:f.querySelector('input[name=priority]:checked').value,anon:f.anon.checked,status:'open',createdAt:Date.now()};
+ const r={id:uid('r'),mine:true,course,topic,details,when:when==='asap'?{kind:'asap'}:slot,format:f.querySelector('input[name=format]:checked').value,lang,priority:f.querySelector('input[name=priority]:checked').value,anon:f.anon.checked,status:'open',createdAt:Date.now()};
  S.requests.unshift(r);commit();
  track('request_posted',{req:r.id,course,priority:r.priority,anon:r.anon,when:when,format:r.format,details_len:details.length});
  go('match-'+r.id);
@@ -803,13 +853,14 @@ F.review=f=>{
  if(LOG.session&&!LOG.seqDone[LOG.session])seqModal();
 };
 F.accept=f=>{
- const r=R(f.dataset.r);
- if(!f.honest.checked){document.getElementById('ac-err').hidden=false;track('form_error',{form:'accept',field:'honest'});return}
- const t=f.querySelector('input[name=t]:checked').value;
- r.status='accepted';r.helper='me';r.acceptedAt=Date.now();r.meetAt=t==='other'&&f.other.value?dayLabel(isoDate(0))+', '+f.other.value:null;
+ const r=R(f.dataset.r);const err=document.getElementById('ac-err');
+ const t=f.querySelector('input[name=t]:checked').value;let meetAt=null;
+ if(t==='other'){const d=f.querySelector('input[name=acDay]:checked'),tm=f.querySelector('input[name=acTime]:checked');if(!d||!tm){err.textContent='Pick a day and a time, or keep the time the student asked for.';err.hidden=false;track('form_error',{form:'accept',field:'time'});return}meetAt=dayLabel(isoDate(+d.value))+', '+tm.value}
+ if(!f.honest.checked){err.textContent='Please confirm the rule above.';err.hidden=false;track('form_error',{form:'accept',field:'honest'});return}
+ r.status='accepted';r.helper='me';r.acceptedAt=Date.now();r.meetAt=meetAt;
  const fast=r.acceptedAt-created(r)<HOUR;
  S.me.points=(S.me.points||0)+(fast?5:0);if(fast)award('fast');
- commit();closeModal();track('request_accepted',{req:r.id,course:r.course,fast,mycourse:myCourses().includes(r.course)});
+ commit();closeModal();track('request_accepted',{req:r.id,course:r.course,fast,mycourse:myCourses().includes(r.course),other:t==='other'});
  render();toast('Accepted. The student has been notified.');
 };
 F.helps=f=>{S.me.helps=readHelps(f);ME_EDIT=false;commit();track('helps_updated',{n:S.me.helps.length});render();toast('Courses saved')};
@@ -840,13 +891,16 @@ ACT.sendReport=el=>{track('report',{req:el.dataset.r,why:el.dataset.why});closeM
 ACT.openAccept=el=>{
  const r=R(el.dataset.r);
  openModal('<form class="form" data-form="accept" data-r="'+r.id+'" novalidate><div><span class="eyebrow">Accept request</span><h2><span class="hl">'+esc(r.topic)+'</span></h2><p class="small muted">'+esc(CN[r.course])+'</p></div>'
- +'<fieldset class="field"><legend>Time</legend><label class="opt"><input type="radio" name="t" value="asked" checked><span class="t">'+esc(whenLabel(r.when))+'</span><span class="d">The time the student asked for</span></label><label class="opt"><input type="radio" name="t" value="other"><span class="t">Suggest another time today</span><span class="d"><input class="input" type="time" name="other" step="900" aria-label="Another time" style="max-width:160px;margin-top:6px"></span></label></fieldset>'
- +'<label class="check"><input type="checkbox" name="honest"><span>I’ll explain the concept and won’t do graded work for the student.</span></label><div class="err" id="ac-err" hidden>Please confirm the rule above.</div>'
- +'<div class="row"><button class="btn primary lg" type="submit">Accept</button><button class="btn ghost" type="button" data-act="close">Cancel</button></div></form>');
- const m=document.getElementById('modal');const o=m.querySelector('input[name=other]');
- o.addEventListener('focus',()=>{m.querySelector('input[name=t][value=other]').checked=true});
+ +'<fieldset class="field"><legend>When will you meet?</legend><label class="opt"><input type="radio" name="t" value="asked" checked><span class="t">'+esc(whenLabel(r.when))+'</span><span class="d">The time the student asked for</span></label><label class="opt"><input type="radio" name="t" value="other"><span class="t">Suggest another time</span><span class="d">Choose a day and a start time</span></label><div id="ac-slot" hidden>'+slotPicker('ac',[0,1,2])+'</div></fieldset>'
+ +'<label class="check"><input type="checkbox" name="honest"><span>I’ll explain the concept and won’t do graded work for the student.</span></label><div class="err" id="ac-err" hidden></div>'
+ +'<div class="row"><button class="btn accept xl" type="submit">'+ic('check')+'Accept request</button><button class="btn ghost lg" type="button" data-act="close">Cancel</button></div></form>');
+ const form=document.querySelector('#modal form');
+ form.addEventListener('change',e=>{if(e.target.name==='t')document.getElementById('ac-slot').hidden=e.target.value!=='other'});
+ wirePicker(form,'ac');
  track('accept_open',{req:r.id});
 };
+ACT.gradeInfo=el=>{const g=el.dataset.g,c=el.dataset.c;openModal('<span class="eyebrow">Grade badge</span><h2>What “'+esc(g)+' in this course” means</h2><div><span class="grade big"><b>'+esc(g)+'</b>'+esc(CN[c]||'')+'</span></div><p>This is the final grade the helper got when they took this course at SDU.</p><div class="legend"><span class="grade"><b>A</b></span><span>Excellent: knows the course very well</span><span class="grade"><b>A-</b></span><span>Very good</span><span class="grade"><b>B+</b></span><span>Good, a solid choice for the basics</span><span class="grade"><b>B</b></span><span>The lowest grade a helper can list</span></div><p class="small muted">Helpers add their grade when they list a course. In the pilot, the HelpMe team checks it against the helper’s transcript before it is shown.</p><button class="btn primary lg block" data-act="close">Got it</button>');track('grade_info',{g,c})};
+ACT.pickTopic=el=>{const i=document.getElementById('nr-topic');if(i){i.value=el.dataset.t;i.classList.remove('bad');i.focus();track('topic_suggestion',{t:el.dataset.t})}};
 ACT.close=()=>closeModal();
 ACT.bf=el=>{BF=el.value;track('board_filter',{f:BF});setTimeout(render,0)};
 ACT.editHelps=()=>{ME_EDIT=true;if(cur.name!=='me')go('me');else render()};
